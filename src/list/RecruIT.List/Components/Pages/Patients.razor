@@ -28,7 +28,7 @@ else
 {
     <BbInput @bind-Value="_search" UpdateTiming="UpdateTiming.Debounced" DebounceInterval="300"
              Placeholder="@Localizer["App.PatientList.SearchPlaceholder"]" Class="bb:mb-4 bb:max-w-sm" />
-    <BbDataTable TData="PatientOverviewDto" Data="FilteredPatients" ShowToolbar="false" ShowPagination="true"
+    <BbDataTable TData="PatientOverviewDto" Data="FilteredPatients" ShowToolbar="false" ShowPagination="@(FilteredPatients.Count > 10)" Class="data-table-scroll"
                  PageSizes="new[] { 10, 25, 50, 100 }" InitialPageSize="25" IsLoading="false">
         <Columns>
             <BbDataTableColumn TData="PatientOverviewDto" TValue="string" Header="@Localizer["App.PatientList.ColumnName"]" Property="p => p.DisplayName" Sortable="true">
@@ -67,7 +67,7 @@ else
     </BbDataTable>
 
     <PatientDialog Patient="_selectedPatient" PatientChanged="p => _selectedPatient = p"
-                   Acronym="@(_selectedPatient?.StudyAcronym ?? string.Empty)" StudyTitle="@_selectedPatient?.StudyTitle"
+                   Acronym="@(_selectedPatient?.StudyAcronym ?? string.Empty)"
                    TrialIdentifier="_selectedPatient?.TrialIdentifier" CanEdit="_canEditSelected" />
 }
 

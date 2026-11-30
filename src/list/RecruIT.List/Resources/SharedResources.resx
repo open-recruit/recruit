@@ -152,10 +152,10 @@
     <value>Recruited</value>
   </data>
   <data name="App.TrialCard.Pending" xml:space="preserve">
-    <value>Pending</value>
+    <value>Open</value>
   </data>
   <data name="App.TrialCard.NotRecruited" xml:space="preserve">
-    <value>Not Recruited</value>
+    <value>Not recruited</value>
   </data>
   <data name="App.PatientList.LoadErrorTitle" xml:space="preserve">
     <value>Could not load this trial's recommendations</value>
@@ -216,6 +216,10 @@
   </data>
   <data name="App.PatientList.FunnelTotalPopulationLabel" xml:space="preserve">
     <value>Total screened</value>
+  </data>
+  <data name="App.PatientList.FunnelExclusionLabel" xml:space="preserve">
+    <value>Without “{0}”</value>
+    <comment>Funnel step of an exclusion criterion: the patients left once those with its condition are excluded.</comment>
   </data>
   <data name="App.PatientsPage.LoadErrorTitle" xml:space="preserve">
     <value>Could not load patients</value>
@@ -629,10 +633,10 @@
     <value>Description</value>
   </data>
   <data name="App.CriteriaManager.CreateEmptyScreeningListLabel" xml:space="preserve">
-    <value>Also create an empty screening List for this study</value>
+    <value>Also create an empty screening list for this study</value>
   </data>
   <data name="App.CriteriaManager.CreateEmptyScreeningListDescription" xml:space="preserve">
-    <value>Makes the study appear on the Trials dashboard immediately, before it has ever been polled for matches. Leave unchecked if this study may already have a List with recruited patients - submitting would overwrite it with an empty one.</value>
+    <value>Makes the study appear on the Trials dashboard immediately, before it has ever been polled for matches. Leave this unchecked if the study may already have a screening list with recruited patients: submitting would replace it with an empty one.</value>
   </data>
   <data name="App.CriteriaManager.UseExistingStudyButton" xml:space="preserve">
     <value>Use an existing study</value>
@@ -713,7 +717,7 @@
     <value>Preview</value>
   </data>
   <data name="App.CriteriaManager.PreviewDescription" xml:space="preserve">
-    <value>This FHIR transaction Bundle is generated locally. Copy it to apply manually, or use Submit below to send it to the FHIR server directly.</value>
+    <value>This FHIR transaction Bundle is generated locally. Copy it to apply it manually, or use Submit to FHIR server to send it directly.</value>
   </data>
   <data name="App.CriteriaManager.SubmitButton" xml:space="preserve">
     <value>Submit to FHIR server</value>
@@ -996,5 +1000,14 @@
   </data>
   <data name="App.Patient.OtherCriteria" xml:space="preserve">
     <value>Other criteria</value>
+  </data>
+  <data name="App.Patient.ExclusionAbsent" xml:space="preserve">
+    <value>Not present</value>
+  </data>
+  <data name="App.Patient.ExclusionPresent" xml:space="preserve">
+    <value>Present</value>
+  </data>
+  <data name="App.CriteriaManager.PreviewShowJson" xml:space="preserve">
+    <value>Show bundle JSON</value>
   </data>
 </root>

@@ -4,8 +4,8 @@
     "fshName": "RecruitSampleStudyTransaction",
     "fshType": "Instance",
     "fshFile": "sample-study.fsh",
-    "startLine": 186,
-    "endLine": 196
+    "startLine": 243,
+    "endLine": 254
   },
   {
     "outputFile": "Bundle-recruit-search-parameters-transaction.json",

@@ -246,7 +246,7 @@
           "reference": "Bundle/recruit-sample-study-transaction"
         },
         "name": "RecruitSampleStudyTransaction",
-        "description": "A demo ResearchStudy with three SQL-encoded eligibility criteria, each in both the Trino and the DuckDB dialect: a bronchitis diagnosis, an age over 18, and no sepsis diagnosis within 3 months of the bronchitis diagnosis.",
+        "description": "A demo ResearchStudy with four SQL-encoded eligibility criteria, each in both the Trino and the DuckDB dialect: a bronchitis diagnosis, an age over 18, no sepsis diagnosis within 3 months of the bronchitis diagnosis, and LDL cholesterol below 190 mg/dL - which some patients have no result for, or contradicting ones.",
         "exampleBoolean": true
       },
       {

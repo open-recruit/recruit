@@ -227,10 +227,6 @@ public class EligibilityBundleBuilder {
     observation.setEffective(new DateTimeType(effectiveDate));
     observation.setValue(buildResultValue(outcome));
 
-    if (outcome.note() != null && !outcome.note().isBlank()) {
-      observation.addNote().setText(outcome.note()).setTime(new Date());
-    }
-
     // The Library extension above isn't searchable without a custom
     // SearchParameter, so identity
     // for this Observation - and thus the conditional-update key - is expressed as
@@ -408,6 +404,9 @@ public class EligibilityBundleBuilder {
     var value =
         new CodeableConcept()
             .addCoding(new Coding().setSystem(SNOMED_SYSTEM).setCode(code).setDisplay(display));
+    if (StringUtils.hasText(outcome.note())) {
+      value.setText(outcome.note());
+    }
 
     return value;
   }

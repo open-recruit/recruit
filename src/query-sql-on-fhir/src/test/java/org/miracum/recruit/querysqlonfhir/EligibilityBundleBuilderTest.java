@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Library;
 import org.hl7.fhir.r4.model.ListResource;
+import org.hl7.fhir.r4.model.Observation;
 import org.hl7.fhir.r4.model.ResearchStudy;
 import org.hl7.fhir.r4.model.ResearchSubject;
 import org.junit.jupiter.api.Test;
@@ -86,6 +88,33 @@ class EligibilityBundleBuilderTest {
     var bundle = sut.buildSubjectAndObservationBundle(study, batch, new Date(), Set.of(existingId));
 
     assertThat(bundle.getEntry()).isEmpty();
+  }
+
+  /**
+   * The list module shows a criterion's explanation from {@code Observation.value.text}, see
+   * docs/trino/eligibility-criteria-design.md - so that's where the SQL's result_note must land.
+   */
+  @Test
+  void buildSubjectAndObservationBundle_putsResultNoteIntoValueText() {
+    var sut = new EligibilityBundleBuilder(false, 500);
+    var study = studyWithId("study-1");
+    var library = new Library();
+    library.setId("ldl");
+    var outcome = new CriterionOutcome(library, "LDL below 190", null, true, "between 89 and 218");
+    var batch = List.of(new PatientEligibilityResult("patient-1", List.of(outcome)));
+
+    var bundle = sut.buildSubjectAndObservationBundle(study, batch, new Date(), Set.of());
+
+    var observation =
+        bundle.getEntry().stream()
+            .map(Bundle.BundleEntryComponent::getResource)
+            .filter(Observation.class::isInstance)
+            .map(Observation.class::cast)
+            .findFirst()
+            .orElseThrow();
+    var value = observation.getValueCodeableConcept();
+    assertThat(value.getText()).isEqualTo("between 89 and 218");
+    assertThat(value.getCodingFirstRep().getCode()).isEqualTo("82334004");
   }
 
   /** A mixed batch: the new patient still gets created, the existing one is left alone. */

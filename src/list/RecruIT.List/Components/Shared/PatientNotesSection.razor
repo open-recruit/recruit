@@ -5,7 +5,7 @@
 @inject IStringLocalizer<SharedResources> Localizer
 
 <div>
-    <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.Patient.Notes"]</span>
+    <h3 class="bb:text-sm bb:font-semibold">@Localizer["App.Patient.Notes"]</h3>
 
     @* The scroll cap is lifted while editing, or the inline editor would be squeezed into it. *@
     <div class="bb:mt-2 bb:space-y-2 @(_editingNoteId is null ? "bb:max-h-48 bb:overflow-y-auto" : string.Empty)">

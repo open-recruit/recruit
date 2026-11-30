@@ -31,7 +31,7 @@ else if (_summary is not null)
         <div>
             @if (!string.IsNullOrEmpty(_summary.StudyTitle))
             {
-                <h2 class="bb:text-lg bb:font-medium">@_summary.StudyTitle</h2>
+                <h2 class="bb:text-lg bb:font-semibold">@_summary.StudyTitle</h2>
             }
         </div>
         <div class="bb:flex bb:shrink-0 bb:items-center bb:gap-2">
@@ -58,7 +58,7 @@ else if (_summary is not null)
                         </BbSheetHeader>
                         <div class="bb:flex bb:flex-col bb:gap-6 bb:px-4 bb:pb-4">
                             <div>
-                                <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.PatientList.InclusionCriteria"]</span>
+                                <span class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.PatientList.InclusionCriteria"]</span>
                                 @if (InclusionCriteria.Count == 0)
                                 {
                                     <p class="bb:mt-1.5 bb:text-sm bb:text-muted-foreground">@Localizer["App.PatientList.NoCriteria"]</p>
@@ -74,7 +74,7 @@ else if (_summary is not null)
                                 }
                             </div>
                             <div>
-                                <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.PatientList.ExclusionCriteria"]</span>
+                                <span class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.PatientList.ExclusionCriteria"]</span>
                                 @if (ExclusionCriteria.Count == 0)
                                 {
                                     <p class="bb:mt-1.5 bb:text-sm bb:text-muted-foreground">@Localizer["App.PatientList.NoCriteria"]</p>
@@ -92,10 +92,13 @@ else if (_summary is not null)
                             @if (FunnelChartData is { Count: > 0 })
                             {
                                 <div>
-                                    <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.PatientList.FunnelSectionTitle"]</span>
+                                    <span class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.PatientList.FunnelSectionTitle"]</span>
                                     <BbFunnelChart Data="@FunnelChartData" Height="280px" Class="bb:mt-1.5">
                                         <BbChartTooltip />
-                                        <BbFunnel DataKey="value" NameKey="stage" Sort="FunnelSort.None" LabelFormatter="{b}: {c}" MinSize="15%" />
+                                        @* Labels beside the segments, not inside: criterion names are far wider than the funnel's lower,
+                                           narrower segments, and ECharts neither wraps nor clips an inside label. *@
+                                        <BbFunnel DataKey="value" NameKey="stage" Sort="FunnelSort.None" Align="FunnelAlign.Left"
+                                                  LabelPosition="LabelPosition.Right" LabelFormatter="{b}: {c}" MinSize="15%" MaxSize="40%" />
                                     </BbFunnelChart>
                                 </div>
                             }
@@ -147,7 +150,7 @@ else if (_summary is not null)
             <BbInput @bind-Value="_search" UpdateTiming="UpdateTiming.Debounced" DebounceInterval="300"
                      Placeholder="@Localizer["App.PatientList.SearchPlaceholder"]" Class="bb:w-full bb:max-w-sm" />
         </div>
-        <BbDataTable TData="PatientListEntryDto" Data="FilteredPatients" ShowToolbar="false" ShowPagination="true"
+        <BbDataTable TData="PatientListEntryDto" Data="FilteredPatients" ShowToolbar="false" ShowPagination="@(FilteredPatients.Count > 10)" Class="data-table-scroll"
                      PageSizes="new[] { 10, 25, 50, 100 }" InitialPageSize="25" IsLoading="false">
             <EmptyTemplate>
                 <BbEmpty Title="@Localizer["App.PatientList.NoMatchesTitle"]" Description="@Localizer["App.PatientList.NoMatchesDescription"]">
@@ -157,7 +160,7 @@ else if (_summary is not null)
             <Columns>
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="DateTimeOffset?" Header="@Localizer["App.PatientList.ColumnRecommended"]" Property="p => p.RecommendedDate" Sortable="true">
                     <CellTemplate Context="p">
-                        <div class="bb:flex bb:items-center bb:gap-2 bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:flex bb:items-center bb:gap-2 patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             @* The slot is always there so the dates stay aligned whether or not a row has a dot. *@
                             @if (IsNew(p))
                             {
@@ -174,9 +177,11 @@ else if (_summary is not null)
                 </BbDataTableColumn>
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="string" Header="@Localizer["App.PatientList.ColumnName"]" Property="p => p.DisplayName" Sortable="true" MinWidth="12rem">
                     <CellTemplate Context="p">
-                        <div class="bb:block bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        @* The row's one keyboard stop: the other cells open the patient on click only, so
+                           tabbing through the list lands once per patient. *@
+                        <button type="button" class="patient-open bb:block bb:w-full bb:text-start patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             <span class="bb:font-medium bb:hover:underline">@p.DisplayName</span>
-                        </div>
+                        </button>
                     </CellTemplate>
                 </BbDataTableColumn>
                 @* Right after the name: why the patient is on the list. Sorting by it gathers the patients whose
@@ -185,7 +190,7 @@ else if (_summary is not null)
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="int?" Header="@Localizer["App.PatientList.ColumnCriteria"]"
                                    Property="p => p.OpenCriteriaCount" Sortable="true" Visible="_summary.Criteria.Count > 0">
                     <CellTemplate Context="p">
-                        <div class="bb:block bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:block patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             @if (p.CriteriaStatusesLoaded)
                             {
                                 <CriteriaSummary Criteria="p.CriteriaStatuses" />
@@ -199,7 +204,7 @@ else if (_summary is not null)
                 </BbDataTableColumn>
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="int?" Header="@Localizer["App.PatientList.ColumnDemographics"]" Width="140px">
                     <CellTemplate Context="p">
-                        <div class="bb:block bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:block patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             @(p.Age is not null ? p.Age.ToString() : Localizer["App.Common.AgeUnknown"].Value)
                             <span class="bb:text-muted-foreground">&middot;</span>
                             @(p.Gender is not null ? Localizer[GenderDisplay.GetKey(p.Gender)].Value : Localizer["App.Common.Unknown"].Value)
@@ -208,7 +213,7 @@ else if (_summary is not null)
                 </BbDataTableColumn>
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="string" Header="@Localizer["App.PatientList.ColumnStatus"]">
                     <CellTemplate Context="p">
-                        <div class="bb:flex bb:flex-wrap bb:items-center bb:gap-2 bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:flex bb:flex-wrap bb:items-center bb:gap-2 patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             <StatusBadge Status="@p.Status" />
                             @if (p.SystemDeterminedIneligible)
                             {
@@ -217,9 +222,9 @@ else if (_summary is not null)
                         </div>
                     </CellTemplate>
                 </BbDataTableColumn>
-                <BbDataTableColumn TData="PatientListEntryDto" TValue="string" Header="@Localizer["App.PatientList.ColumnLocation"]">
+                <BbDataTableColumn TData="PatientListEntryDto" TValue="string" Header="@Localizer["App.PatientList.ColumnLocation"]" MinWidth="14rem">
                     <CellTemplate Context="p">
-                        <div class="bb:block bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:block patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             @if (p.LastKnownLocationLoaded)
                             {
                                 @(p.LastKnownLocation ?? Localizer["App.Common.Unknown"].Value)
@@ -233,7 +238,7 @@ else if (_summary is not null)
                 </BbDataTableColumn>
                 <BbDataTableColumn TData="PatientListEntryDto" TValue="DateTimeOffset?" Header="@Localizer["App.PatientList.ColumnUpdated"]" Property="p => p.LastUpdated" Sortable="true">
                     <CellTemplate Context="p">
-                        <div class="bb:block bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
+                        <div class="bb:block patient-cell bb:cursor-pointer bb:p-4 @RowMarker(p)" @onclick="() => OpenPatient(p)">
                             @(p.LastUpdated?.LocalDateTime.ToString("g") ?? "-")
                         </div>
                     </CellTemplate>
@@ -243,7 +248,7 @@ else if (_summary is not null)
     }
 
     <PatientDialog Patient="_selectedPatient" PatientChanged="p => _selectedPatient = p"
-                   Acronym="@_summary.StudyAcronym" StudyTitle="@_summary.StudyTitle"
+                   Acronym="@_summary.StudyAcronym"
                    TrialIdentifier="_summary.TrialIdentifier" TrialCriteria="_summary.Criteria" CanEdit="_canEdit" />
 }
 
@@ -373,7 +378,7 @@ else if (_summary is not null)
             ?.Select(s => new FunnelChartPoint(
                 s.IsTotalPopulation
                     ? Localizer["App.PatientList.FunnelTotalPopulationLabel"].Value
-                    : CriterionName(s.LibraryId) ?? s.Label ?? string.Empty,
+                    : StepName(s),
                 s.Count
             ))
             .ToList();
@@ -382,8 +387,19 @@ else if (_summary is not null)
     /// A funnel step's criterion under the name the criteria list above it uses - the funnel's own
     /// label is a snapshot from when it was computed, which drifts once a Library is renamed.
     /// </summary>
-    private string? CriterionName(string? libraryId) =>
-        libraryId is null ? null : _summary?.Criteria.FirstOrDefault(c => c.LibraryId == libraryId)?.DisplayText;
+    private CriterionDefinitionDto? Criterion(string? libraryId) =>
+        libraryId is null ? null : _summary?.Criteria.FirstOrDefault(c => c.LibraryId == libraryId);
+
+    /// <summary>
+    /// An exclusion criterion's step counts the patients left once those with its condition are
+    /// excluded, so "Sepsis: 5" would read as five patients with sepsis - it's named "Without “Sepsis”".
+    /// </summary>
+    private string StepName(FunnelStepDto step)
+    {
+        var criterion = Criterion(step.LibraryId);
+        var name = criterion?.DisplayText ?? step.Label ?? string.Empty;
+        return criterion?.Exclude == true ? Localizer["App.PatientList.FunnelExclusionLabel", name].Value : name;
+    }
 
     private record FunnelChartPoint(string Stage, int Value);
 

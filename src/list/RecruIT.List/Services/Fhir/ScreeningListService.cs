@@ -289,7 +289,16 @@ public sealed class ScreeningListService(
             NotRecruitedCount = notRecruited,
         };
 
-        return (summary, patientEntries.OrderByDescending(p => p.RecommendedDate).ToList());
+        // Ties (a whole batch recommended by the same run) broken by name, then id, so the rows
+        // keep their place from one page load to the next.
+        return (
+            summary,
+            patientEntries
+                .OrderByDescending(p => p.RecommendedDate)
+                .ThenBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(p => p.ResearchSubjectId, StringComparer.Ordinal)
+                .ToList()
+        );
     }
 
     /// <summary>Retires or reactivates a screening list - admins only.</summary>

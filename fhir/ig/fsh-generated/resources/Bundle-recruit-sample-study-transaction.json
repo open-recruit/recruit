@@ -91,6 +91,15 @@
               "text": "No sepsis diagnosis within 3 months of the bronchitis diagnosis"
             },
             "exclude": true
+          },
+          {
+            "valueReference": {
+              "reference": "Library/5f3c2a8e-7d41-4b9a-9e2f-6c1d8b0a4e73"
+            },
+            "code": {
+              "text": "LDL cholesterol below 190 mg/dL"
+            },
+            "exclude": false
           }
         ]
       },
@@ -262,6 +271,61 @@
       "request": {
         "method": "PUT",
         "url": "Library/9be54194-a4d9-4835-bf9e-21314e4f046c"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Library",
+        "id": "5f3c2a8e-7d41-4b9a-9e2f-6c1d8b0a4e73",
+        "meta": {
+          "profile": [
+            "https://openrecruit.dev/fhir/StructureDefinition/sql-query-library"
+          ]
+        },
+        "type": {
+          "coding": [
+            {
+              "code": "sql-query",
+              "system": "https://sql-on-fhir.org/ig/CodeSystem/LibraryTypesCodes"
+            }
+          ]
+        },
+        "status": "active",
+        "name": "ldl-below-190",
+        "identifier": [
+          {
+            "system": "https://openrecruit.dev/fhir/identifiers/sql-criteria-library-id",
+            "value": "ldl-below-190"
+          }
+        ],
+        "content": [
+          {
+            "contentType": "application/sql;dialect=trino",
+            "extension": [
+              {
+                "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+                "valueString": "SELECT\n    patient.id AS patient_id,\n    CASE\n        WHEN max(ldl.value) < 190 THEN TRUE\n        WHEN min(ldl.value) >= 190 THEN FALSE\n    END AS is_met,\n    count(ldl.value) > 0 AND min(ldl.value) < 190 AND max(ldl.value) >= 190 AS is_indeterminate,\n    CASE\n        WHEN count(ldl.value) = 0 THEN 'No LDL cholesterol result'\n        WHEN min(ldl.value) < 190 AND max(ldl.value) >= 190\n            THEN 'LDL cholesterol results between ' || format('%.1f', CAST(min(ldl.value) AS DOUBLE)) || ' and '\n                || format('%.1f', CAST(max(ldl.value) AS DOUBLE)) || ' mg/dL'\n    END AS result_note\nFROM fhir.default.patient AS patient\nLEFT JOIN (\n    SELECT observation.subject.reference AS subject_reference, observation.valuequantity.value AS value\n    FROM fhir.default.observation, UNNEST(observation.code.coding) AS observation_coding\n    WHERE observation_coding.system = 'http://loinc.org' AND observation_coding.code = '18262-6'\n) AS ldl ON ldl.subject_reference = CONCAT('Patient/', patient.id)\nGROUP BY patient.id"
+              }
+            ],
+            "data": "U0VMRUNUCiAgICBwYXRpZW50LmlkIEFTIHBhdGllbnRfaWQsCiAgICBDQVNFCiAgICAgICAgV0hFTiBtYXgobGRsLnZhbHVlKSA8IDE5MCBUSEVOIFRSVUUKICAgICAgICBXSEVOIG1pbihsZGwudmFsdWUpID49IDE5MCBUSEVOIEZBTFNFCiAgICBFTkQgQVMgaXNfbWV0LAogICAgY291bnQobGRsLnZhbHVlKSA+IDAgQU5EIG1pbihsZGwudmFsdWUpIDwgMTkwIEFORCBtYXgobGRsLnZhbHVlKSA+PSAxOTAgQVMgaXNfaW5kZXRlcm1pbmF0ZSwKICAgIENBU0UKICAgICAgICBXSEVOIGNvdW50KGxkbC52YWx1ZSkgPSAwIFRIRU4gJ05vIExETCBjaG9sZXN0ZXJvbCByZXN1bHQnCiAgICAgICAgV0hFTiBtaW4obGRsLnZhbHVlKSA8IDE5MCBBTkQgbWF4KGxkbC52YWx1ZSkgPj0gMTkwCiAgICAgICAgICAgIFRIRU4gJ0xETCBjaG9sZXN0ZXJvbCByZXN1bHRzIGJldHdlZW4gJyB8fCBmb3JtYXQoJyUuMWYnLCBDQVNUKG1pbihsZGwudmFsdWUpIEFTIERPVUJMRSkpIHx8ICcgYW5kICcKICAgICAgICAgICAgICAgIHx8IGZvcm1hdCgnJS4xZicsIENBU1QobWF4KGxkbC52YWx1ZSkgQVMgRE9VQkxFKSkgfHwgJyBtZy9kTCcKICAgIEVORCBBUyByZXN1bHRfbm90ZQpGUk9NIGZoaXIuZGVmYXVsdC5wYXRpZW50IEFTIHBhdGllbnQKTEVGVCBKT0lOICgKICAgIFNFTEVDVCBvYnNlcnZhdGlvbi5zdWJqZWN0LnJlZmVyZW5jZSBBUyBzdWJqZWN0X3JlZmVyZW5jZSwgb2JzZXJ2YXRpb24udmFsdWVxdWFudGl0eS52YWx1ZSBBUyB2YWx1ZQogICAgRlJPTSBmaGlyLmRlZmF1bHQub2JzZXJ2YXRpb24sIFVOTkVTVChvYnNlcnZhdGlvbi5jb2RlLmNvZGluZykgQVMgb2JzZXJ2YXRpb25fY29kaW5nCiAgICBXSEVSRSBvYnNlcnZhdGlvbl9jb2Rpbmcuc3lzdGVtID0gJ2h0dHA6Ly9sb2luYy5vcmcnIEFORCBvYnNlcnZhdGlvbl9jb2RpbmcuY29kZSA9ICcxODI2Mi02JwopIEFTIGxkbCBPTiBsZGwuc3ViamVjdF9yZWZlcmVuY2UgPSBDT05DQVQoJ1BhdGllbnQvJywgcGF0aWVudC5pZCkKR1JPVVAgQlkgcGF0aWVudC5pZA=="
+          },
+          {
+            "contentType": "application/sql;dialect=duckdb",
+            "extension": [
+              {
+                "url": "https://sql-on-fhir.org/ig/StructureDefinition/sql-text",
+                "valueString": "SELECT\n    patient.id AS patient_id,\n    CASE\n        WHEN max(ldl.value) < 190 THEN TRUE\n        WHEN min(ldl.value) >= 190 THEN FALSE\n    END AS is_met,\n    count(ldl.value) > 0 AND min(ldl.value) < 190 AND max(ldl.value) >= 190 AS is_indeterminate,\n    CASE\n        WHEN count(ldl.value) = 0 THEN 'No LDL cholesterol result'\n        WHEN min(ldl.value) < 190 AND max(ldl.value) >= 190\n            THEN 'LDL cholesterol results between ' || printf('%.1f', CAST(min(ldl.value) AS DOUBLE)) || ' and '\n                || printf('%.1f', CAST(max(ldl.value) AS DOUBLE)) || ' mg/dL'\n    END AS result_note\nFROM fhir.default.patient AS patient\nLEFT JOIN (\n    SELECT observation.subject.reference AS subject_reference, observation.valuequantity.value AS value\n    FROM fhir.default.observation, UNNEST(observation.code.coding) AS u(observation_coding)\n    WHERE observation_coding.system = 'http://loinc.org' AND observation_coding.code = '18262-6'\n) AS ldl ON ldl.subject_reference = CONCAT('Patient/', patient.id)\nGROUP BY patient.id"
+              }
+            ],
+            "data": "U0VMRUNUCiAgICBwYXRpZW50LmlkIEFTIHBhdGllbnRfaWQsCiAgICBDQVNFCiAgICAgICAgV0hFTiBtYXgobGRsLnZhbHVlKSA8IDE5MCBUSEVOIFRSVUUKICAgICAgICBXSEVOIG1pbihsZGwudmFsdWUpID49IDE5MCBUSEVOIEZBTFNFCiAgICBFTkQgQVMgaXNfbWV0LAogICAgY291bnQobGRsLnZhbHVlKSA+IDAgQU5EIG1pbihsZGwudmFsdWUpIDwgMTkwIEFORCBtYXgobGRsLnZhbHVlKSA+PSAxOTAgQVMgaXNfaW5kZXRlcm1pbmF0ZSwKICAgIENBU0UKICAgICAgICBXSEVOIGNvdW50KGxkbC52YWx1ZSkgPSAwIFRIRU4gJ05vIExETCBjaG9sZXN0ZXJvbCByZXN1bHQnCiAgICAgICAgV0hFTiBtaW4obGRsLnZhbHVlKSA8IDE5MCBBTkQgbWF4KGxkbC52YWx1ZSkgPj0gMTkwCiAgICAgICAgICAgIFRIRU4gJ0xETCBjaG9sZXN0ZXJvbCByZXN1bHRzIGJldHdlZW4gJyB8fCBwcmludGYoJyUuMWYnLCBDQVNUKG1pbihsZGwudmFsdWUpIEFTIERPVUJMRSkpIHx8ICcgYW5kICcKICAgICAgICAgICAgICAgIHx8IHByaW50ZignJS4xZicsIENBU1QobWF4KGxkbC52YWx1ZSkgQVMgRE9VQkxFKSkgfHwgJyBtZy9kTCcKICAgIEVORCBBUyByZXN1bHRfbm90ZQpGUk9NIGZoaXIuZGVmYXVsdC5wYXRpZW50IEFTIHBhdGllbnQKTEVGVCBKT0lOICgKICAgIFNFTEVDVCBvYnNlcnZhdGlvbi5zdWJqZWN0LnJlZmVyZW5jZSBBUyBzdWJqZWN0X3JlZmVyZW5jZSwgb2JzZXJ2YXRpb24udmFsdWVxdWFudGl0eS52YWx1ZSBBUyB2YWx1ZQogICAgRlJPTSBmaGlyLmRlZmF1bHQub2JzZXJ2YXRpb24sIFVOTkVTVChvYnNlcnZhdGlvbi5jb2RlLmNvZGluZykgQVMgdShvYnNlcnZhdGlvbl9jb2RpbmcpCiAgICBXSEVSRSBvYnNlcnZhdGlvbl9jb2Rpbmcuc3lzdGVtID0gJ2h0dHA6Ly9sb2luYy5vcmcnIEFORCBvYnNlcnZhdGlvbl9jb2RpbmcuY29kZSA9ICcxODI2Mi02JwopIEFTIGxkbCBPTiBsZGwuc3ViamVjdF9yZWZlcmVuY2UgPSBDT05DQVQoJ1BhdGllbnQvJywgcGF0aWVudC5pZCkKR1JPVVAgQlkgcGF0aWVudC5pZA=="
+          }
+        ],
+        "title": "LDL cholesterol below 190 mg/dL",
+        "description": "Every LDL cholesterol result (LOINC 18262-6) is below 190 mg/dL. Unknown if the patient has no LDL result, and indeterminate if results lie on both sides of the threshold, to demonstrate criteria the data doesn't settle."
+      },
+      "request": {
+        "method": "PUT",
+        "url": "Library/5f3c2a8e-7d41-4b9a-9e2f-6c1d8b0a4e73"
       }
     }
   ]
