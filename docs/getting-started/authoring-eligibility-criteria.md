@@ -69,11 +69,16 @@ dropped, a patient who meets every criterion is a candidate, and a patient with 
 one unknown is listed as well, for the study team to review. Set `QUERY_SQL_ON_FHIR_REQUIRE_ALL_CRITERIA_MET=true` to
 only list patients who meet every criterion.
 
-For every listed patient, the screening list shows each criterion as *Yes*, *No* or *Unknown*. `is_indeterminate`
-only affects this display: if `is_met` is `NULL` and `is_indeterminate` is `true`, the criterion is shown as
-*Indeterminate* instead of *Unknown*, meaning the data is there but doesn't allow a clear decision, e.g. two
-contradicting lab results. Both count as unknown when combining the criteria. `result_note` is shown alongside the
-result, which is most useful to explain *why* a criterion is indeterminate, but can be returned for any result.
+For every listed patient, the screening list shows how many criteria are met, e.g. *3 of 4 met*, or *All met*, and
+opening the patient shows each criterion's result. An inclusion criterion is shown as *Met* or *Not met*. An exclusion
+criterion is shown by whether its condition is *Present* or *Not present*, so "no prior chemotherapy" for a patient who
+never had chemotherapy reads *Not present* and counts as met. A criterion with `is_met` `NULL` is shown as *Unknown*.
+
+`is_indeterminate` only affects this display: if `is_met` is `NULL` and `is_indeterminate` is `true`, the criterion is
+shown as *Indeterminate* instead of *Unknown*, meaning the data is there but doesn't allow a clear decision, e.g. two
+contradicting lab results. Both count as unknown when combining the criteria. `result_note` is shown below the
+criterion's result, which is most useful to explain *why* a criterion is indeterminate, but can be returned for any
+result.
 
 ### Writing the SQL
 
@@ -192,7 +197,8 @@ base64-encoded SQL, here the age criterion from above:
 Then reference it from a study's `Group` as `characteristic.valueReference`, either in the Trial Editor or in a
 `Group` you create yourself. The sample study in
 [`sample-study.fsh`](https://github.com/open-recruit/recruit/blob/master/fhir/ig/input/fsh/sample-study.fsh) is a
-complete example of a `ResearchStudy`, its `Group` and Libraries with both Trino and DuckDB content.
+complete example of a `ResearchStudy`, its `Group` and Libraries with both Trino and DuckDB content. Its LDL
+cholesterol criterion also returns `is_indeterminate` and `result_note`.
 
 ## Syncing criteria from Apache Superset
 

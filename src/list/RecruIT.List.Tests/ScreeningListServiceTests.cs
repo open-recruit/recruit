@@ -220,6 +220,29 @@ public sealed class ScreeningListServiceTests(FhirServerFixture fhir) : IDisposa
         );
     }
 
+    [Fact]
+    public async Task Patients_recommended_at_the_same_time_are_listed_by_name()
+    {
+        var study = _data.Study("TIES");
+        var zed = _data.Patient("Zed", "Doe");
+        var anna = _data.Patient("Anna", "Doe");
+        var max = _data.Patient("Max", "Doe");
+        var zedSubject = _data.Subject(study, zed);
+        var annaSubject = _data.Subject(study, anna);
+        var maxSubject = _data.Subject(study, max);
+        var list = _data.ScreeningList(
+            study,
+            [(zedSubject, Now), (annaSubject, Now), (maxSubject, Now)]
+        );
+        await _data.PutAsync(study, zed, anna, max, zedSubject, annaSubject, maxSubject, list);
+        await GrantViewerAsync(study);
+
+        var (_, patients) = await CreateService()
+            .GetListWithPatientsAsync(list.Id!, Viewer(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Anna Doe", "Max Doe", "Zed Doe"], patients.Select(p => p.DisplayName));
+    }
+
     private Library SqlLibrary(string name, string? title, string sql) =>
         new()
         {

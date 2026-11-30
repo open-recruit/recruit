@@ -1,38 +1,40 @@
 @inject IStringLocalizer<SharedResources> Localizer
 
-<div class="bb:h-full bb:cursor-pointer bb:transition-shadow" @onclick="NavigateToPatients">
-    <BbCard Class="bb:flex bb:h-full bb:flex-col">
-        <BbCardHeader>
-            <div class="bb:flex bb:items-start bb:justify-between bb:gap-2">
-                <div class="bb:space-y-1">
-                    <BbCardTitle>@Trial.StudyAcronym</BbCardTitle>
-                    <BbCardDescription>@Trial.StudyTitle</BbCardDescription>
-                </div>
-                <div class="bb:flex bb:items-center bb:gap-1" @onclick:stopPropagation="true">
-                    @if (_canManageAccess)
-                    {
-                        <BbTooltip>
-                            <BbTooltipTrigger AsChild="true">
-                                <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" AriaLabel="@Localizer["App.PatientList.ManageAccessLink"]" OnClick="NavigateToAccess">
-                                    <LucideIcon Name="lock" Size="16" />
-                                </BbButton>
-                            </BbTooltipTrigger>
-                            <BbTooltipContent>@Localizer["App.PatientList.ManageAccessLink"]</BbTooltipContent>
-                        </BbTooltip>
-                    }
-                    <NotificationSubscribeButton TrialIdentifier="Trial.TrialIdentifier" />
-                </div>
+@* The acronym is the card's link, stretched over the whole card in app.css (.trial-card-link), so the
+   card is one tab stop and opens on click anywhere - its action buttons sit above the stretched link. *@
+<BbCard Class="trial-card bb:flex bb:h-full bb:flex-col">
+    <BbCardHeader>
+        <div class="bb:flex bb:items-start bb:justify-between bb:gap-2">
+            <div class="bb:min-w-0 bb:space-y-1">
+                <BbCardTitle Class="bb:text-lg bb:leading-tight bb:break-words">
+                    <a href="@($"/trials/{Trial.ListId}/patients")" class="trial-card-link">@Trial.StudyAcronym</a>
+                </BbCardTitle>
+                <BbCardDescription>@Trial.StudyTitle</BbCardDescription>
             </div>
-        </BbCardHeader>
-        <BbCardContent Class="bb:flex-1">
-            <div class="bb:grid bb:grid-cols-3 bb:gap-4">
-                <MetricTile Label="@Localizer["App.TrialCard.Recruited"]" Value="Trial.RecruitedCount" />
-                <MetricTile Label="@Localizer["App.TrialCard.Pending"]" Value="Trial.PendingCount" />
-                <MetricTile Label="@Localizer["App.TrialCard.NotRecruited"]" Value="Trial.NotRecruitedCount" />
+            <div class="trial-card-actions bb:flex bb:shrink-0 bb:items-center bb:gap-1">
+                @if (_canManageAccess)
+                {
+                    <BbTooltip>
+                        <BbTooltipTrigger AsChild="true">
+                            <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Icon" AriaLabel="@Localizer["App.PatientList.ManageAccessLink"]" OnClick="NavigateToAccess">
+                                <LucideIcon Name="lock" Size="16" />
+                            </BbButton>
+                        </BbTooltipTrigger>
+                        <BbTooltipContent>@Localizer["App.PatientList.ManageAccessLink"]</BbTooltipContent>
+                    </BbTooltip>
+                }
+                <NotificationSubscribeButton TrialIdentifier="Trial.TrialIdentifier" />
             </div>
-        </BbCardContent>
-    </BbCard>
-</div>
+        </div>
+    </BbCardHeader>
+    <BbCardContent Class="bb:flex-1">
+        <div class="bb:grid bb:grid-cols-3 bb:gap-4">
+            <MetricTile Label="@Localizer["App.TrialCard.Recruited"]" Value="Trial.RecruitedCount" Hint="@StatusNames(FhirVocabulary.RecruitedStatuses)" />
+            <MetricTile Label="@Localizer["App.TrialCard.Pending"]" Value="Trial.PendingCount" Hint="@StatusNames(OpenStatuses)" />
+            <MetricTile Label="@Localizer["App.TrialCard.NotRecruited"]" Value="Trial.NotRecruitedCount" Hint="@StatusNames(FhirVocabulary.NotRecruitedStatuses)" />
+        </div>
+    </BbCardContent>
+</BbCard>
 
 @code {
     [Parameter, EditorRequired]
@@ -47,6 +49,9 @@
     [Inject]
     private TrialAccessService AccessService { get; set; } = default!;
 
+    /// <summary>The statuses ScreeningListMapping.CountByStatus counts as open: neither recruited nor not recruited.</summary>
+    private static readonly string[] OpenStatuses = ["candidate", "screening", "eligible"];
+
     private bool _canManageAccess;
 
     protected override async Task OnInitializedAsync()
@@ -55,7 +60,9 @@
         _canManageAccess = await AccessService.CanManageAccessAsync(user, Trial.TrialIdentifier);
     }
 
-    private void NavigateToPatients() => Navigation.NavigateTo($"/trials/{Trial.ListId}/patients");
+    /// <summary>"Candidate, Screening, Eligible" - which recruitment statuses a count is made of.</summary>
+    private string StatusNames(IEnumerable<string> statuses) =>
+        string.Join(", ", statuses.Select(s => Localizer[StatusDisplay.GetKey(s)].Value));
 
     private void NavigateToAccess() => Navigation.NavigateTo($"/trials/{Trial.ListId}/access");
 }

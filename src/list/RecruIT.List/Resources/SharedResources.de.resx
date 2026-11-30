@@ -211,7 +211,7 @@
     <value>Rekrutiert</value>
   </data>
   <data name="App.TrialCard.Pending" xml:space="preserve">
-    <value>Ausstehend</value>
+    <value>Offen</value>
   </data>
   <data name="App.TrialCard.NotRecruited" xml:space="preserve">
     <value>Nicht rekrutiert</value>
@@ -793,10 +793,10 @@
     <value>Beschreibung</value>
   </data>
   <data name="App.CriteriaManager.CreateEmptyScreeningListLabel" xml:space="preserve">
-    <value>Zusätzlich eine leere Screening-List für diese Studie anlegen</value>
+    <value>Zusätzlich eine leere Screening-Liste für diese Studie anlegen</value>
   </data>
   <data name="App.CriteriaManager.CreateEmptyScreeningListDescription" xml:space="preserve">
-    <value>Lässt die Studie sofort im Trials-Dashboard erscheinen, noch bevor sie erstmals auf Treffer geprüft wurde. Nicht aktivieren, wenn für diese Studie bereits eine List mit rekrutierten Patienten existieren könnte - beim Absenden würde diese durch eine leere überschrieben.</value>
+    <value>Lässt die Studie sofort in der Studienübersicht erscheinen, noch bevor sie erstmals auf Treffer geprüft wurde. Nicht aktivieren, wenn es für diese Studie bereits eine Screening-Liste mit rekrutierten Patienten geben könnte: Beim Absenden würde sie durch eine leere ersetzt.</value>
   </data>
   <data name="App.CriteriaManager.UseExistingStudyButton" xml:space="preserve">
     <value>Bestehende Studie verwenden</value>
@@ -877,7 +877,7 @@
     <value>Vorschau</value>
   </data>
   <data name="App.CriteriaManager.PreviewDescription" xml:space="preserve">
-    <value>Dieses FHIR-Transaction-Bundle wird lokal erzeugt. Kopieren Sie es zur manuellen Anwendung, oder senden Sie es unten direkt mit „Übermitteln“ an den FHIR-Server.</value>
+    <value>Dieses FHIR-Transaction-Bundle wird lokal erzeugt. Kopieren Sie es zur manuellen Anwendung, oder senden Sie es mit „An FHIR-Server übermitteln“ direkt an den FHIR-Server.</value>
   </data>
   <data name="App.CriteriaManager.SubmitButton" xml:space="preserve">
     <value>An FHIR-Server übermitteln</value>
@@ -1160,5 +1160,14 @@
   </data>
   <data name="App.Patient.OtherCriteria" xml:space="preserve">
     <value>Weitere Kriterien</value>
+  </data>
+  <data name="App.Patient.ExclusionAbsent" xml:space="preserve">
+    <value>Nicht vorhanden</value>
+  </data>
+  <data name="App.Patient.ExclusionPresent" xml:space="preserve">
+    <value>Vorhanden</value>
+  </data>
+  <data name="App.CriteriaManager.PreviewShowJson" xml:space="preserve">
+    <value>Bundle-JSON anzeigen</value>
   </data>
 </root>

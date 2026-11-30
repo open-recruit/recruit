@@ -51,6 +51,9 @@ Usage: #inline
 * characteristic[+].valueReference = Reference(SampleStudySepsisLibrary)
 * characteristic[=].code.text = "No sepsis diagnosis within 3 months of the bronchitis diagnosis"
 * characteristic[=].exclude = true
+* characteristic[+].valueReference = Reference(SampleStudyLdlLibrary)
+* characteristic[=].code.text = "LDL cholesterol below 190 mg/dL"
+* characteristic[=].exclude = false
 
 Instance: SampleStudyBronchitisLibrary
 InstanceOf: SQLQueryLibrary
@@ -183,10 +186,64 @@ Usage: #inline
     """
 * content[1].data = "U0VMRUNUCiAgICBwYXRpZW50LmlkIEFTIHBhdGllbnRfaWQsCiAgICBFWElTVFMgKAogICAgICAgIFNFTEVDVCAxCiAgICAgICAgRlJPTQogICAgICAgICAgICAoCiAgICAgICAgICAgICAgICBTRUxFQ1QKICAgICAgICAgICAgICAgICAgICBzZXBzaXMuc3ViamVjdC5yZWZlcmVuY2UgQVMgc3ViamVjdF9yZWZlcmVuY2UsCiAgICAgICAgICAgICAgICAgICAgQ0FTVChDT0FMRVNDRShzZXBzaXMub25zZXRkYXRldGltZSwgc2Vwc2lzLnJlY29yZGVkZGF0ZSkgQVMgVElNRVNUQU1QVFopIEFTIG9uc2V0CiAgICAgICAgICAgICAgICBGUk9NCiAgICAgICAgICAgICAgICAgICAgZmhpci5kZWZhdWx0LmNvbmRpdGlvbiBBUyBzZXBzaXMsCiAgICAgICAgICAgICAgICAgICAgVU5ORVNUKHNlcHNpcy5jb2RlLmNvZGluZykgQVMgdShzZXBzaXNfY29kaW5nKQogICAgICAgICAgICAgICAgV0hFUkUKICAgICAgICAgICAgICAgICAgICBzZXBzaXNfY29kaW5nLnN5c3RlbSA9ICdodHRwOi8vc25vbWVkLmluZm8vc2N0JwogICAgICAgICAgICAgICAgICAgIEFORCBzZXBzaXNfY29kaW5nLmNvZGUgSU4gKCc5MTMwMjAwOCcpCiAgICAgICAgICAgICkgQVMgc2Vwc2lzCiAgICAgICAgICAgIEpPSU4gKAogICAgICAgICAgICAgICAgU0VMRUNUCiAgICAgICAgICAgICAgICAgICAgYnJvbmNoaXRpcy5zdWJqZWN0LnJlZmVyZW5jZSBBUyBzdWJqZWN0X3JlZmVyZW5jZSwKICAgICAgICAgICAgICAgICAgICBDQVNUKENPQUxFU0NFKGJyb25jaGl0aXMub25zZXRkYXRldGltZSwgYnJvbmNoaXRpcy5yZWNvcmRlZGRhdGUpIEFTIFRJTUVTVEFNUFRaKSBBUyBvbnNldAogICAgICAgICAgICAgICAgRlJPTQogICAgICAgICAgICAgICAgICAgIGZoaXIuZGVmYXVsdC5jb25kaXRpb24gQVMgYnJvbmNoaXRpcywKICAgICAgICAgICAgICAgICAgICBVTk5FU1QoYnJvbmNoaXRpcy5jb2RlLmNvZGluZykgQVMgdihicm9uY2hpdGlzX2NvZGluZykKICAgICAgICAgICAgICAgIFdIRVJFCiAgICAgICAgICAgICAgICAgICAgYnJvbmNoaXRpc19jb2Rpbmcuc3lzdGVtID0gJ2h0dHA6Ly9zbm9tZWQuaW5mby9zY3QnCiAgICAgICAgICAgICAgICAgICAgQU5EIGJyb25jaGl0aXNfY29kaW5nLmNvZGUgSU4gKCcxMDUwOTAwMicpCiAgICAgICAgICAgICkgQVMgYnJvbmNoaXRpcyBPTiBicm9uY2hpdGlzLnN1YmplY3RfcmVmZXJlbmNlID0gc2Vwc2lzLnN1YmplY3RfcmVmZXJlbmNlCiAgICAgICAgV0hFUkUKICAgICAgICAgICAgc2Vwc2lzLnN1YmplY3RfcmVmZXJlbmNlID0gQ09OQ0FUKCdQYXRpZW50LycsIHBhdGllbnQuaWQpCiAgICAgICAgICAgIEFORCBzZXBzaXMub25zZXQKICAgICAgICAgICAgICAgIEJFVFdFRU4gYnJvbmNoaXRpcy5vbnNldCAtIElOVEVSVkFMIDMgTU9OVEgKICAgICAgICAgICAgICAgICAgICBBTkQgYnJvbmNoaXRpcy5vbnNldCArIElOVEVSVkFMIDMgTU9OVEgKICAgICkgQVMgaXNfbWV0CkZST00gZmhpci5kZWZhdWx0LnBhdGllbnQgQVMgcGF0aWVudA=="
 
+Instance: SampleStudyLdlLibrary
+InstanceOf: SQLQueryLibrary
+Usage: #inline
+* id = "5f3c2a8e-7d41-4b9a-9e2f-6c1d8b0a4e73"
+* insert SqlQueryLibrary(ldl-below-190)
+* title = "LDL cholesterol below 190 mg/dL"
+* description = "Every LDL cholesterol result (LOINC 18262-6) is below 190 mg/dL. Unknown if the patient has no LDL result, and indeterminate if results lie on both sides of the threshold, to demonstrate criteria the data doesn't settle."
+* content[0].extension[0].valueString = """
+    SELECT
+        patient.id AS patient_id,
+        CASE
+            WHEN max(ldl.value) < 190 THEN TRUE
+            WHEN min(ldl.value) >= 190 THEN FALSE
+        END AS is_met,
+        count(ldl.value) > 0 AND min(ldl.value) < 190 AND max(ldl.value) >= 190 AS is_indeterminate,
+        CASE
+            WHEN count(ldl.value) = 0 THEN 'No LDL cholesterol result'
+            WHEN min(ldl.value) < 190 AND max(ldl.value) >= 190
+                THEN 'LDL cholesterol results between ' || format('%.1f', CAST(min(ldl.value) AS DOUBLE)) || ' and '
+                    || format('%.1f', CAST(max(ldl.value) AS DOUBLE)) || ' mg/dL'
+        END AS result_note
+    FROM fhir.default.patient AS patient
+    LEFT JOIN (
+        SELECT observation.subject.reference AS subject_reference, observation.valuequantity.value AS value
+        FROM fhir.default.observation, UNNEST(observation.code.coding) AS observation_coding
+        WHERE observation_coding.system = 'http://loinc.org' AND observation_coding.code = '18262-6'
+    ) AS ldl ON ldl.subject_reference = CONCAT('Patient/', patient.id)
+    GROUP BY patient.id
+    """
+* content[0].data = "U0VMRUNUCiAgICBwYXRpZW50LmlkIEFTIHBhdGllbnRfaWQsCiAgICBDQVNFCiAgICAgICAgV0hFTiBtYXgobGRsLnZhbHVlKSA8IDE5MCBUSEVOIFRSVUUKICAgICAgICBXSEVOIG1pbihsZGwudmFsdWUpID49IDE5MCBUSEVOIEZBTFNFCiAgICBFTkQgQVMgaXNfbWV0LAogICAgY291bnQobGRsLnZhbHVlKSA+IDAgQU5EIG1pbihsZGwudmFsdWUpIDwgMTkwIEFORCBtYXgobGRsLnZhbHVlKSA+PSAxOTAgQVMgaXNfaW5kZXRlcm1pbmF0ZSwKICAgIENBU0UKICAgICAgICBXSEVOIGNvdW50KGxkbC52YWx1ZSkgPSAwIFRIRU4gJ05vIExETCBjaG9sZXN0ZXJvbCByZXN1bHQnCiAgICAgICAgV0hFTiBtaW4obGRsLnZhbHVlKSA8IDE5MCBBTkQgbWF4KGxkbC52YWx1ZSkgPj0gMTkwCiAgICAgICAgICAgIFRIRU4gJ0xETCBjaG9sZXN0ZXJvbCByZXN1bHRzIGJldHdlZW4gJyB8fCBmb3JtYXQoJyUuMWYnLCBDQVNUKG1pbihsZGwudmFsdWUpIEFTIERPVUJMRSkpIHx8ICcgYW5kICcKICAgICAgICAgICAgICAgIHx8IGZvcm1hdCgnJS4xZicsIENBU1QobWF4KGxkbC52YWx1ZSkgQVMgRE9VQkxFKSkgfHwgJyBtZy9kTCcKICAgIEVORCBBUyByZXN1bHRfbm90ZQpGUk9NIGZoaXIuZGVmYXVsdC5wYXRpZW50IEFTIHBhdGllbnQKTEVGVCBKT0lOICgKICAgIFNFTEVDVCBvYnNlcnZhdGlvbi5zdWJqZWN0LnJlZmVyZW5jZSBBUyBzdWJqZWN0X3JlZmVyZW5jZSwgb2JzZXJ2YXRpb24udmFsdWVxdWFudGl0eS52YWx1ZSBBUyB2YWx1ZQogICAgRlJPTSBmaGlyLmRlZmF1bHQub2JzZXJ2YXRpb24sIFVOTkVTVChvYnNlcnZhdGlvbi5jb2RlLmNvZGluZykgQVMgb2JzZXJ2YXRpb25fY29kaW5nCiAgICBXSEVSRSBvYnNlcnZhdGlvbl9jb2Rpbmcuc3lzdGVtID0gJ2h0dHA6Ly9sb2luYy5vcmcnIEFORCBvYnNlcnZhdGlvbl9jb2RpbmcuY29kZSA9ICcxODI2Mi02JwopIEFTIGxkbCBPTiBsZGwuc3ViamVjdF9yZWZlcmVuY2UgPSBDT05DQVQoJ1BhdGllbnQvJywgcGF0aWVudC5pZCkKR1JPVVAgQlkgcGF0aWVudC5pZA=="
+* content[1].extension[0].valueString = """
+    SELECT
+        patient.id AS patient_id,
+        CASE
+            WHEN max(ldl.value) < 190 THEN TRUE
+            WHEN min(ldl.value) >= 190 THEN FALSE
+        END AS is_met,
+        count(ldl.value) > 0 AND min(ldl.value) < 190 AND max(ldl.value) >= 190 AS is_indeterminate,
+        CASE
+            WHEN count(ldl.value) = 0 THEN 'No LDL cholesterol result'
+            WHEN min(ldl.value) < 190 AND max(ldl.value) >= 190
+                THEN 'LDL cholesterol results between ' || printf('%.1f', CAST(min(ldl.value) AS DOUBLE)) || ' and '
+                    || printf('%.1f', CAST(max(ldl.value) AS DOUBLE)) || ' mg/dL'
+        END AS result_note
+    FROM fhir.default.patient AS patient
+    LEFT JOIN (
+        SELECT observation.subject.reference AS subject_reference, observation.valuequantity.value AS value
+        FROM fhir.default.observation, UNNEST(observation.code.coding) AS u(observation_coding)
+        WHERE observation_coding.system = 'http://loinc.org' AND observation_coding.code = '18262-6'
+    ) AS ldl ON ldl.subject_reference = CONCAT('Patient/', patient.id)
+    GROUP BY patient.id
+    """
+* content[1].data = "U0VMRUNUCiAgICBwYXRpZW50LmlkIEFTIHBhdGllbnRfaWQsCiAgICBDQVNFCiAgICAgICAgV0hFTiBtYXgobGRsLnZhbHVlKSA8IDE5MCBUSEVOIFRSVUUKICAgICAgICBXSEVOIG1pbihsZGwudmFsdWUpID49IDE5MCBUSEVOIEZBTFNFCiAgICBFTkQgQVMgaXNfbWV0LAogICAgY291bnQobGRsLnZhbHVlKSA+IDAgQU5EIG1pbihsZGwudmFsdWUpIDwgMTkwIEFORCBtYXgobGRsLnZhbHVlKSA+PSAxOTAgQVMgaXNfaW5kZXRlcm1pbmF0ZSwKICAgIENBU0UKICAgICAgICBXSEVOIGNvdW50KGxkbC52YWx1ZSkgPSAwIFRIRU4gJ05vIExETCBjaG9sZXN0ZXJvbCByZXN1bHQnCiAgICAgICAgV0hFTiBtaW4obGRsLnZhbHVlKSA8IDE5MCBBTkQgbWF4KGxkbC52YWx1ZSkgPj0gMTkwCiAgICAgICAgICAgIFRIRU4gJ0xETCBjaG9sZXN0ZXJvbCByZXN1bHRzIGJldHdlZW4gJyB8fCBwcmludGYoJyUuMWYnLCBDQVNUKG1pbihsZGwudmFsdWUpIEFTIERPVUJMRSkpIHx8ICcgYW5kICcKICAgICAgICAgICAgICAgIHx8IHByaW50ZignJS4xZicsIENBU1QobWF4KGxkbC52YWx1ZSkgQVMgRE9VQkxFKSkgfHwgJyBtZy9kTCcKICAgIEVORCBBUyByZXN1bHRfbm90ZQpGUk9NIGZoaXIuZGVmYXVsdC5wYXRpZW50IEFTIHBhdGllbnQKTEVGVCBKT0lOICgKICAgIFNFTEVDVCBvYnNlcnZhdGlvbi5zdWJqZWN0LnJlZmVyZW5jZSBBUyBzdWJqZWN0X3JlZmVyZW5jZSwgb2JzZXJ2YXRpb24udmFsdWVxdWFudGl0eS52YWx1ZSBBUyB2YWx1ZQogICAgRlJPTSBmaGlyLmRlZmF1bHQub2JzZXJ2YXRpb24sIFVOTkVTVChvYnNlcnZhdGlvbi5jb2RlLmNvZGluZykgQVMgdShvYnNlcnZhdGlvbl9jb2RpbmcpCiAgICBXSEVSRSBvYnNlcnZhdGlvbl9jb2Rpbmcuc3lzdGVtID0gJ2h0dHA6Ly9sb2luYy5vcmcnIEFORCBvYnNlcnZhdGlvbl9jb2RpbmcuY29kZSA9ICcxODI2Mi02JwopIEFTIGxkbCBPTiBsZGwuc3ViamVjdF9yZWZlcmVuY2UgPSBDT05DQVQoJ1BhdGllbnQvJywgcGF0aWVudC5pZCkKR1JPVVAgQlkgcGF0aWVudC5pZA=="
+
 Instance: RecruitSampleStudyTransaction
 InstanceOf: Bundle
 Usage: #example
-Description: "A demo ResearchStudy with three SQL-encoded eligibility criteria, each in both the Trino and the DuckDB dialect: a bronchitis diagnosis, an age over 18, and no sepsis diagnosis within 3 months of the bronchitis diagnosis."
+Description: "A demo ResearchStudy with four SQL-encoded eligibility criteria, each in both the Trino and the DuckDB dialect: a bronchitis diagnosis, an age over 18, no sepsis diagnosis within 3 months of the bronchitis diagnosis, and LDL cholesterol below 190 mg/dL - which some patients have no result for, or contradicting ones."
 * id = "recruit-sample-study-transaction"
 * type = #transaction
 * insert PutEntry(SampleStudy, ResearchStudy/98d96608-475f-4386-b7b5-6ddc1eb57e71)
@@ -194,3 +251,4 @@ Description: "A demo ResearchStudy with three SQL-encoded eligibility criteria, 
 * insert PutEntry(SampleStudyBronchitisLibrary, Library/bb4e037a-0a43-4fee-befc-b9ed598c3e64)
 * insert PutEntry(SampleStudyAgeOver18Library, Library/12b09320-2426-43e9-930d-64f151d39e68)
 * insert PutEntry(SampleStudySepsisLibrary, Library/9be54194-a4d9-4835-bf9e-21314e4f046c)
+* insert PutEntry(SampleStudyLdlLibrary, Library/5f3c2a8e-7d41-4b9a-9e2f-6c1d8b0a4e73)

@@ -16,10 +16,6 @@
                             <LucideIcon Name="flask-conical" Size="16" />
                         </span>
                         <span class="bb:text-sm bb:font-semibold bb:text-foreground">@Acronym</span>
-                        @if (!string.IsNullOrEmpty(StudyTitle))
-                        {
-                            <span class="bb:truncate bb:text-sm bb:text-muted-foreground">@StudyTitle</span>
-                        }
                     </div>
                     <BbSeparator />
                 }
@@ -46,7 +42,7 @@
                         @if (!string.IsNullOrEmpty(Patient.Phone) || !string.IsNullOrEmpty(Patient.Email))
                         {
                             <div>
-                                <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.Patient.Contact"]</span>
+                                <h3 class="bb:text-sm bb:font-semibold">@Localizer["App.Patient.Contact"]</h3>
                                 <div class="bb:mt-2 bb:space-y-1 bb:text-sm">
                                     @if (!string.IsNullOrEmpty(Patient.Phone))
                                     {
@@ -72,14 +68,14 @@
                         {
                             <div>
                                 <div class="bb:flex bb:flex-wrap bb:items-baseline bb:justify-between criteria-heading-row">
-                                    <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.Patient.EligibilityCriteria"]</span>
+                                    <h3 class="bb:text-sm bb:font-semibold">@Localizer["App.Patient.EligibilityCriteria"]</h3>
                                     <span class="bb:text-xs bb:text-muted-foreground">@CriteriaSummaryText</span>
                                 </div>
                                 @foreach (var group in CriteriaGroups)
                                 {
                                     @if (group.HeadingKey is not null)
                                     {
-                                        <p class="bb:mt-3 bb:text-sm bb:font-medium">@Localizer[group.HeadingKey]</p>
+                                        <p class="bb:mt-3 bb:text-sm bb:text-muted-foreground">@Localizer[group.HeadingKey]</p>
                                     }
                                     <ul class="bb:mt-2 bb:space-y-2 bb:text-sm">
                                         @foreach (var (criterion, name) in group.Items)
@@ -96,26 +92,25 @@
                                                         <p class="bb:text-xs bb:text-muted-foreground">@criterion.Note</p>
                                                     }
                                                 </div>
-                                                <span class="bb:shrink-0 bb:text-xs bb:text-muted-foreground">@Localizer[CriterionStateDisplay.LabelKey(state)]</span>
+                                                <span class="bb:shrink-0 bb:text-xs bb:text-muted-foreground">@Localizer[CriterionStateDisplay.LabelKey(state, group.Exclude)]</span>
                                             </li>
                                         }
                                     </ul>
                                 }
                             </div>
-
-                            <BbSeparator />
                         }
 
-                        <div>
+                        @* The one decision the dialog is for, set apart from the evidence above it. *@
+                        <section class="recruitment-decision" aria-labelledby="recruitment-status-heading">
                             <div class="bb:flex bb:items-center bb:justify-between bb:gap-3">
-                                <span class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.Patient.RecruitmentStatus"]</span>
+                                <h3 id="recruitment-status-heading" class="bb:text-sm bb:font-semibold">@Localizer["App.Patient.RecruitmentStatus"]</h3>
                                 <SaveStatusIndicator Saving="_statusSaving" />
                             </div>
                             @if (CanEdit)
                             {
                                 <BbRadioGroup TValue="string" Value="@Patient.Status" ValueChanged="OnStatusChangedInternal"
-                                              Disabled="_statusSaving"
-                                              Class="bb:mt-3 bb:flex bb:flex-row bb:flex-wrap bb:items-center">
+                                              Disabled="_statusSaving" aria-labelledby="recruitment-status-heading"
+                                              Class="status-options bb:mt-3">
                                     @foreach (var status in StatusOptions)
                                     {
                                         <BbRadioGroupItem TValue="string" Value="@status" Label="@Localizer[StatusDisplay.GetKey(status)].Value" />
@@ -128,9 +123,7 @@
                                     <StatusBadge Status="@Patient.Status" />
                                 </div>
                             }
-                        </div>
-
-                        <BbSeparator />
+                        </section>
 
                         @if (TrialIdentifier is not null)
                         {
@@ -155,9 +148,6 @@
 
     [Parameter, EditorRequired]
     public required string Acronym { get; set; }
-
-    [Parameter]
-    public string? StudyTitle { get; set; }
 
     [Parameter]
     public TrialIdentifier? TrialIdentifier { get; set; }
@@ -200,7 +190,8 @@
         }
     }
 
-    private sealed record CriteriaGroup(string? HeadingKey, IReadOnlyList<(CriterionStatusDto Criterion, string Name)> Items);
+    /// <summary>Exclude: the group's criteria are exclusion criteria, labelled by whether their condition is present.</summary>
+    private sealed record CriteriaGroup(string? HeadingKey, bool Exclude, IReadOnlyList<(CriterionStatusDto Criterion, string Name)> Items);
 
     /// <summary>
     /// The patient's criteria matched to the trial's definitions - by Library, or failing that by name -
@@ -216,7 +207,7 @@
                 .ToList();
             if (matched.All(m => m.Index < 0))
             {
-                return [new CriteriaGroup(null, [.. _criteria.Select(c => (c, c.DisplayText))])];
+                return [new CriteriaGroup(null, false, [.. _criteria.Select(c => (c, c.DisplayText))])];
             }
 
             List<CriteriaGroup> groups = [];
@@ -229,14 +220,14 @@
                     .ToList();
                 if (items.Count > 0)
                 {
-                    groups.Add(new CriteriaGroup(headingKey, items));
+                    groups.Add(new CriteriaGroup(headingKey, exclude, items));
                 }
             }
 
             var unmatched = matched.Where(m => m.Index < 0).Select(m => (m.Criterion, m.Criterion.DisplayText)).ToList();
             if (unmatched.Count > 0)
             {
-                groups.Add(new CriteriaGroup("App.Patient.OtherCriteria", unmatched));
+                groups.Add(new CriteriaGroup("App.Patient.OtherCriteria", false, unmatched));
             }
 
             return groups;

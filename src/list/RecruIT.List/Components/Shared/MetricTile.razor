@@ -1,4 +1,4 @@
-<div class="bb:flex bb:flex-col bb:gap-1">
+<div class="bb:flex bb:flex-col bb:gap-1" title="@Hint">
     <span class="bb:text-xs bb:text-muted-foreground">@Label</span>
     <span class="bb:text-2xl bb:font-semibold">@Value</span>
 </div>
@@ -9,4 +9,8 @@
 
     [Parameter]
     public int Value { get; set; }
+
+    /// <summary>Optional hover text saying what the number counts, e.g. the statuses it is made of.</summary>
+    [Parameter]
+    public string? Hint { get; set; }
 }

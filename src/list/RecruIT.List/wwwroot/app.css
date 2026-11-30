@@ -212,3 +212,67 @@ tr:has(.patient-row-highlight) > td {
 tr:has(.patient-row-highlight) > td:first-child {
   box-shadow: inset 3px 0 0 var(--primary);
 }
+
+/* Screening list cells (see PatientList.razor): the clickable wrapper carries the cell's padding
+   so the whole cell opens the patient, so the table's own td padding would double it. */
+td:has(> .patient-cell) {
+  padding: 0;
+}
+
+/* The patient name is the row's keyboard stop - drawn inside the cell, which clips overflow. */
+.patient-open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Patient tables (see PatientList.razor, Patients.razor): on a narrow window the table scrolls inside
+   its own border instead of pushing the whole page sideways past it. */
+.data-table-scroll :has(> table) {
+  overflow-x: auto;
+}
+
+/* Trial card (see TrialCard.razor): the acronym's link covers the whole card, the action buttons sit
+   above it, and the focus ring goes round the card rather than the word. */
+.trial-card {
+  position: relative;
+}
+
+.trial-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.trial-card-link:focus-visible {
+  outline: none;
+}
+
+.trial-card:has(.trial-card-link:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.trial-card:has(.trial-card-link:hover) {
+  border-color: color-mix(in oklab, var(--primary) 40%, var(--border));
+}
+
+.trial-card-actions {
+  position: relative;
+  z-index: 1;
+}
+
+/* The patient dialog's recruitment status (see PatientDialog.razor): set apart from the evidence
+   above it, and laid out on a grid so the six statuses wrap evenly in German too. */
+.recruitment-decision {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  padding: 1rem;
+}
+
+.status-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem 1rem;
+}

@@ -32,16 +32,16 @@ else if (_trial is not null)
 
     <BbCard Class="bb:mt-6">
         <BbCardHeader>
-            <BbCardTitle>@Localizer["App.TrialAccess.AddGrantTitle"]</BbCardTitle>
+            <BbCardTitle Class="bb:text-lg">@Localizer["App.TrialAccess.AddGrantTitle"]</BbCardTitle>
         </BbCardHeader>
         <BbCardContent>
             <div class="bb:flex bb:flex-wrap bb:items-end bb:gap-3">
                 <div class="bb:w-full bb:max-w-sm">
-                    <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.TrialAccess.EmailLabel"]</label>
+                    <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.TrialAccess.EmailLabel"]</label>
                     <BbInput @bind-Value="_newEmail" Placeholder="@Localizer["App.TrialAccess.EmailPlaceholder"]" Class="bb:mt-1" />
                 </div>
                 <div>
-                    <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.TrialAccess.LevelLabel"]</label>
+                    <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.TrialAccess.LevelLabel"]</label>
                     <select class="bb:mt-1 bb:block bb:rounded-md bb:border bb:bg-background bb:p-2 bb:text-sm" @bind="_newLevel">
                         @foreach (var level in LevelOptions)
                         {
@@ -58,7 +58,7 @@ else if (_trial is not null)
 
     <BbCard Class="bb:mt-6">
         <BbCardHeader>
-            <BbCardTitle>@Localizer["App.TrialAccess.GrantsTitle"]</BbCardTitle>
+            <BbCardTitle Class="bb:text-lg">@Localizer["App.TrialAccess.GrantsTitle"]</BbCardTitle>
         </BbCardHeader>
         <BbCardContent>
             @if (_grants.Count == 0)
@@ -67,7 +67,7 @@ else if (_trial is not null)
             }
             else
             {
-                <BbDataTable TData="TrialAccessGrant" Data="_grants" ShowToolbar="false" ShowPagination="true"
+                <BbDataTable TData="TrialAccessGrant" Data="_grants" ShowToolbar="false" ShowPagination="@(_grants.Count > 10)"
                              PageSizes="new[] { 10, 25, 50, 100 }" InitialPageSize="25" IsLoading="false">
                     <Columns>
                         <BbDataTableColumn TData="TrialAccessGrant" TValue="string" Header="@Localizer["App.TrialAccess.ColumnEmail"]">

@@ -27,7 +27,7 @@ else
         <BbTabsContent Value="library">
             <BbCard Class="bb:mt-4">
                 <BbCardHeader>
-                    <BbCardTitle>@Localizer["App.CriteriaManager.LibrarySectionTitle"]</BbCardTitle>
+                    <BbCardTitle Class="bb:text-lg">@Localizer["App.CriteriaManager.LibrarySectionTitle"]</BbCardTitle>
                 </BbCardHeader>
                 <BbCardContent>
                     <p class="bb:mb-3 bb:text-sm bb:text-muted-foreground">@Localizer["App.CriteriaManager.LibrarySectionDescription"]</p>
@@ -100,7 +100,7 @@ else
             <BbCard Class="bb:mt-4">
                 <BbCardHeader>
                     <div class="bb:flex bb:flex-wrap bb:items-center bb:justify-between bb:gap-2">
-                        <BbCardTitle>@Localizer["App.CriteriaManager.StudySectionTitle"]</BbCardTitle>
+                        <BbCardTitle Class="bb:text-lg">@Localizer["App.CriteriaManager.StudySectionTitle"]</BbCardTitle>
                         @if (_studyDraft.ExistingStudyId is null)
                         {
                             <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="OpenResearchStudyPickerAsync">
@@ -122,13 +122,13 @@ else
                 <BbCardContent>
                     <div class="bb:flex bb:flex-wrap bb:gap-3">
                         <div class="bb:flex-1">
-                            <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">
+                            <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">
                                 @Localizer["App.CriteriaManager.StudyTitleLabel"] <span class="bb:text-destructive">*</span>
                             </label>
                             <BbInput @bind-Value="_studyDraft.Title" Required="true" Disabled="@(_studyDraft.ExistingStudyId is not null)" Class="bb:mt-1" />
                         </div>
                         <div class="bb:w-full">
-                            <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">
+                            <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">
                                 @Localizer["App.CriteriaManager.StudyAcronymLabel"] <span class="bb:text-destructive">*</span>
                             </label>
                             <BbInput @bind-Value="_studyDraft.Acronym" Required="true" Disabled="@(_studyDraft.ExistingStudyId is not null)" Class="bb:mt-1" />
@@ -136,7 +136,7 @@ else
                     </div>
 
                     <div class="bb:mt-4">
-                        <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.CriteriaManager.StudyDescriptionLabel"]</label>
+                        <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.CriteriaManager.StudyDescriptionLabel"]</label>
                         <textarea class="bb:mt-1 bb:block bb:w-full bb:rounded-md bb:border bb:bg-background bb:p-2 bb:text-sm" rows="3" disabled="@(_studyDraft.ExistingStudyId is not null)"
                                   @bind="_studyDraft.Description" @bind:event="oninput"></textarea>
                     </div>
@@ -154,7 +154,7 @@ else
             <BbCard Class="bb:mt-6">
                 <BbCardHeader>
                     <div class="bb:flex bb:flex-wrap bb:items-center bb:justify-between bb:gap-2">
-                        <BbCardTitle>@Localizer["App.CriteriaManager.CriteriaSectionTitle"]</BbCardTitle>
+                        <BbCardTitle Class="bb:text-lg">@Localizer["App.CriteriaManager.CriteriaSectionTitle"]</BbCardTitle>
                         @if (_criteria.Count > 0)
                         {
                             <span class="bb:text-sm bb:text-muted-foreground">
@@ -206,7 +206,7 @@ else
             <BbCard Class="bb:mt-6">
                 <BbCardHeader>
                     <div class="bb:flex bb:flex-wrap bb:items-center bb:justify-between bb:gap-2">
-                        <BbCardTitle>@Localizer["App.CriteriaManager.PreviewSectionTitle"]</BbCardTitle>
+                        <BbCardTitle Class="bb:text-lg">@Localizer["App.CriteriaManager.PreviewSectionTitle"]</BbCardTitle>
                         <BbButton Variant="ButtonVariant.Default" Size="ButtonSize.Small" Disabled="@(!CanSubmit)"
                                   Loading="_submitting" LoadingText="@Localizer["App.CriteriaManager.SubmittingButton"]"
                                   OnClick="SubmitAsync">
@@ -217,7 +217,14 @@ else
                 </BbCardHeader>
                 <BbCardContent>
                     <p class="bb:mb-3 bb:text-sm bb:text-muted-foreground">@Localizer["App.CriteriaManager.PreviewDescription"]</p>
-                    <pre class="bb:overflow-auto bb:rounded-md bb:border bb:bg-muted bb:p-3 bb:text-xs"><code>@PreviewJson</code></pre>
+                    @* Collapsed like a criterion's SQL (see SqlDisclosure): the bundle runs to hundreds of lines and is
+                       only needed by whoever applies it by hand. *@
+                    <details>
+                        <summary class="bb:cursor-pointer bb:text-sm bb:font-medium bb:text-muted-foreground bb:hover:text-foreground">
+                            @Localizer["App.CriteriaManager.PreviewShowJson"]
+                        </summary>
+                        <pre class="bb:mt-3 bb:overflow-auto bb:rounded-md bb:border bb:bg-muted bb:p-3 bb:text-xs"><code>@PreviewJson</code></pre>
+                    </details>
                 </BbCardContent>
             </BbCard>
         </BbTabsContent>

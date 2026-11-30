@@ -34,9 +34,10 @@
   --sidebar-accent-foreground: #0f4866;
   --sidebar-border: #dbe0e6;
   --sidebar-ring: #1d6c96;
-  --font-sans: geist, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", menlo, monospace;
+  /* System fonts only: no web font is bundled, so naming one here would just fall through to these. */
+  --font-sans: system-ui, ui-sans-serif, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  --font-serif: ui-serif, georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", menlo, consolas, monospace;
   --radius: 0.625rem;
   --shadow-x: 0px;
   --shadow-y: 1px;
@@ -113,9 +114,9 @@
   --sidebar-accent-foreground: #a8cfe3;
   --sidebar-border: #1e2630;
   --sidebar-ring: #7ab0d0;
-  --font-sans: geist, ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", menlo, monospace;
+  --font-sans: system-ui, ui-sans-serif, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  --font-serif: ui-serif, georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", menlo, consolas, monospace;
   --radius: 0.625rem;
   --shadow-x: 0px;
   --shadow-y: 1px;

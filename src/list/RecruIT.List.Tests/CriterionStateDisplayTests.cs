@@ -45,6 +45,19 @@ public sealed class CriterionStateDisplayTests
         CriterionState expected
     ) => Assert.Equal(expected, CriterionStateDisplay.Of(met, indeterminate));
 
+    [Theory]
+    [InlineData(CriterionState.Met, false, "App.Patient.CriterionMet")]
+    [InlineData(CriterionState.NotMet, false, "App.Patient.CriterionNotMet")]
+    [InlineData(CriterionState.Met, true, "App.Patient.ExclusionAbsent")]
+    [InlineData(CriterionState.NotMet, true, "App.Patient.ExclusionPresent")]
+    [InlineData(CriterionState.Indeterminate, true, "App.Patient.CriterionIndeterminate")]
+    [InlineData(CriterionState.Unknown, true, "App.Patient.CriterionUnknown")]
+    public void An_exclusion_criterion_says_whether_its_condition_is_present(
+        CriterionState state,
+        bool exclude,
+        string expectedKey
+    ) => Assert.Equal(expectedKey, CriterionStateDisplay.LabelKey(state, exclude));
+
     [Fact]
     public void Open_criteria_are_everything_not_yet_met()
     {

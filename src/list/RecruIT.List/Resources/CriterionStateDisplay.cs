@@ -40,6 +40,19 @@ public static class CriterionStateDisplay
             _ => "App.Patient.CriterionUnknown",
         };
 
+    /// <summary>
+    /// The state of one criterion of a known kind. An exclusion criterion is met when the patient
+    /// does not have its condition (see the query module's negation), so "Met" next to "Sepsis
+    /// within 3 months" would read as the opposite - it says whether the condition is present instead.
+    /// </summary>
+    public static string LabelKey(CriterionState state, bool exclude) =>
+        (state, exclude) switch
+        {
+            (CriterionState.Met, true) => "App.Patient.ExclusionAbsent",
+            (CriterionState.NotMet, true) => "App.Patient.ExclusionPresent",
+            _ => LabelKey(state),
+        };
+
     /// <summary>A count of criteria in the state, e.g. "{0} met".</summary>
     public static string CountKey(CriterionState state) =>
         state switch

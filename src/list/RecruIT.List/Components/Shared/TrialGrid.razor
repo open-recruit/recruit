@@ -16,7 +16,7 @@ else
     else
     {
         <BbDataView TItem="TrialSummaryDto" Data="FilteredTrials" Layout="DataViewLayout.Grid"
-                    ShowToolbar="false" ShowPagination="true"
+                    ShowToolbar="false" ShowPagination="@(FilteredTrials.Count > 12)"
                     PageSizes="new[] { 12, 24, 48, 96 }" InitialPageSize="12"
                     GridClass="bb:grid bb:grid-cols-1 bb:gap-4 bb:md:grid-cols-2 bb:lg:grid-cols-3">
             <GridTemplate Context="trial">

@@ -26,16 +26,16 @@ else
 {
     <BbCard>
         <BbCardHeader>
-            <BbCardTitle>@Localizer["App.NotificationTest.SettingsTitle"]</BbCardTitle>
+            <BbCardTitle Class="bb:text-lg">@Localizer["App.NotificationTest.SettingsTitle"]</BbCardTitle>
         </BbCardHeader>
         <BbCardContent>
             <dl class="bb:grid bb:grid-cols-1 bb:gap-y-2 bb:text-sm bb:sm:grid-cols-2">
                 <div>
-                    <dt class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.NotificationTest.SmtpHostLabel"]</dt>
+                    <dt class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.NotificationTest.SmtpHostLabel"]</dt>
                     <dd>@MailerOptions.Value.SmtpHost:@MailerOptions.Value.SmtpPort</dd>
                 </div>
                 <div>
-                    <dt class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.NotificationTest.FromLabel"]</dt>
+                    <dt class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.NotificationTest.FromLabel"]</dt>
                     <dd>@MailerOptions.Value.From</dd>
                 </div>
             </dl>
@@ -44,13 +44,13 @@ else
 
     <BbCard Class="bb:mt-6">
         <BbCardHeader>
-            <BbCardTitle>@Localizer["App.NotificationTest.SendTitle"]</BbCardTitle>
+            <BbCardTitle Class="bb:text-lg">@Localizer["App.NotificationTest.SendTitle"]</BbCardTitle>
         </BbCardHeader>
         <BbCardContent>
             <p class="bb:mb-3 bb:text-sm bb:text-muted-foreground">@Localizer["App.NotificationTest.SendDescription"]</p>
             <div class="bb:flex bb:flex-wrap bb:items-end bb:gap-3">
                 <div class="bb:w-full bb:max-w-sm">
-                    <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.NotificationTest.EmailLabel"]</label>
+                    <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.NotificationTest.EmailLabel"]</label>
                     <BbInput @bind-Value="_recipientEmail" Type="InputType.Email" Placeholder="@Localizer["App.NotificationTest.EmailPlaceholder"]" Class="bb:mt-1" />
                 </div>
                 <BbButton Variant="ButtonVariant.Default" Loading="_sending" Disabled="@string.IsNullOrWhiteSpace(_recipientEmail)" OnClick="SendTestEmailAsync">
@@ -70,7 +70,7 @@ else
                     @foreach (var (label, value) in _failure.Details)
                     {
                         <div>
-                            <dt class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide">@label</dt>
+                            <dt class="bb:text-sm bb:font-medium">@label</dt>
                             <dd class="bb:break-all bb:font-mono">@value</dd>
                         </div>
                     }
@@ -81,7 +81,7 @@ else
         <BbCard Class="bb:mt-6">
             <BbCardHeader>
                 <div class="bb:flex bb:items-center bb:justify-between bb:gap-3">
-                    <BbCardTitle>@Localizer["App.NotificationTest.ExceptionTitle"]</BbCardTitle>
+                    <BbCardTitle Class="bb:text-lg">@Localizer["App.NotificationTest.ExceptionTitle"]</BbCardTitle>
                     <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="@(() => CopyAsync(_failure.Exception))">
                         <LucideIcon Name="copy" Size="16" />
                         @Localizer["App.NotificationTest.Copy"]
@@ -100,7 +100,7 @@ else
             <BbCardHeader>
                 <div class="bb:flex bb:items-center bb:justify-between bb:gap-3">
                     <div>
-                        <BbCardTitle>@Localizer["App.NotificationTest.TranscriptTitle"]</BbCardTitle>
+                        <BbCardTitle Class="bb:text-lg">@Localizer["App.NotificationTest.TranscriptTitle"]</BbCardTitle>
                         <p class="bb:mt-1 bb:text-sm bb:text-muted-foreground">@Localizer["App.NotificationTest.TranscriptDescription"]</p>
                     </div>
                     <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Class="bb:shrink-0" OnClick="@(() => CopyAsync(_transcript))">
@@ -124,7 +124,7 @@ else
     {
         <BbCard Class="bb:mt-6">
             <BbCardHeader>
-                <BbCardTitle>@Localizer["App.NotificationTest.SimulateTitle"]</BbCardTitle>
+                <BbCardTitle Class="bb:text-lg">@Localizer["App.NotificationTest.SimulateTitle"]</BbCardTitle>
             </BbCardHeader>
             <BbCardContent>
                 <p class="bb:mb-3 bb:text-sm bb:text-muted-foreground">@Localizer["App.NotificationTest.SimulateDescription"]</p>
@@ -146,12 +146,12 @@ else
                 {
                     <div class="bb:flex bb:flex-wrap bb:items-end bb:gap-3">
                         <div class="bb:w-full bb:max-w-xs">
-                            <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.NotificationTest.TrialLabel"]</label>
+                            <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.NotificationTest.TrialLabel"]</label>
                             <BbSelect TValue="string" Value="_selectedListId" ValueChanged="OnTrialChangedAsync" Options="TrialOptions"
                                       Placeholder="@Localizer["App.NotificationTest.TrialPlaceholder"]" AriaLabel="@Localizer["App.NotificationTest.TrialLabel"]" Class="bb:mt-1" />
                         </div>
                         <div class="bb:w-full bb:max-w-xs">
-                            <label class="bb:text-xs bb:font-medium bb:uppercase bb:tracking-wide bb:text-muted-foreground">@Localizer["App.NotificationTest.PatientLabel"]</label>
+                            <label class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.NotificationTest.PatientLabel"]</label>
                             <BbSelect TValue="string" @bind-Value="_selectedSubjectId" Options="PatientOptions" Disabled="@(_patients is not { Count: > 0 })"
                                       Placeholder="@Localizer["App.NotificationTest.PatientPlaceholder"]" AriaLabel="@Localizer["App.NotificationTest.PatientLabel"]" Class="bb:mt-1" />
                         </div>
