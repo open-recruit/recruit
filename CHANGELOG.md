@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.2.2](https://github.com/open-recruit/recruit/compare/v11.2.1...v11.2.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ui:** UI refresh and fixed eligibility criteria unknown handling ([#694](https://github.com/open-recruit/recruit/issues/694)) ([b916870](https://github.com/open-recruit/recruit/commit/b916870a6a9cd2742423cbc7723a37e767b9174b))
+
 ## [11.2.1](https://github.com/open-recruit/recruit/compare/v11.2.0...v11.2.1) (2026-11-16)
 
 
