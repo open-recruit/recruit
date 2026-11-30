@@ -34,6 +34,7 @@
   --sidebar-accent-foreground: #0f4866;
   --sidebar-border: #dbe0e6;
   --sidebar-ring: #1d6c96;
+
   /* System fonts only: no web font is bundled, so naming one here would just fall through to these. */
   --font-sans: system-ui, ui-sans-serif, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
   --font-serif: ui-serif, georgia, serif;

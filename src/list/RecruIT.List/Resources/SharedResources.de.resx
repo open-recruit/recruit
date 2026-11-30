@@ -276,6 +276,9 @@
   <data name="App.PatientList.FunnelTotalPopulationLabel" xml:space="preserve">
     <value>Gesamt gescreent</value>
   </data>
+  <data name="App.PatientList.FunnelExclusionLabel" xml:space="preserve">
+    <value>Ohne „{0}“</value>
+  </data>
   <data name="App.PatientsPage.LoadErrorTitle" xml:space="preserve">
     <value>Patienten konnten nicht geladen werden</value>
   </data>

@@ -95,7 +95,10 @@ else if (_summary is not null)
                                     <span class="bb:text-sm bb:font-medium bb:text-muted-foreground">@Localizer["App.PatientList.FunnelSectionTitle"]</span>
                                     <BbFunnelChart Data="@FunnelChartData" Height="280px" Class="bb:mt-1.5">
                                         <BbChartTooltip />
-                                        <BbFunnel DataKey="value" NameKey="stage" Sort="FunnelSort.None" LabelFormatter="{b}: {c}" MinSize="15%" />
+                                        @* Labels beside the segments, not inside: criterion names are far wider than the funnel's lower,
+                                           narrower segments, and ECharts neither wraps nor clips an inside label. *@
+                                        <BbFunnel DataKey="value" NameKey="stage" Sort="FunnelSort.None" Align="FunnelAlign.Left"
+                                                  LabelPosition="LabelPosition.Right" LabelFormatter="{b}: {c}" MinSize="15%" MaxSize="40%" />
                                     </BbFunnelChart>
                                 </div>
                             }
@@ -375,7 +378,7 @@ else if (_summary is not null)
             ?.Select(s => new FunnelChartPoint(
                 s.IsTotalPopulation
                     ? Localizer["App.PatientList.FunnelTotalPopulationLabel"].Value
-                    : CriterionName(s.LibraryId) ?? s.Label ?? string.Empty,
+                    : StepName(s),
                 s.Count
             ))
             .ToList();
@@ -384,8 +387,19 @@ else if (_summary is not null)
     /// A funnel step's criterion under the name the criteria list above it uses - the funnel's own
     /// label is a snapshot from when it was computed, which drifts once a Library is renamed.
     /// </summary>
-    private string? CriterionName(string? libraryId) =>
-        libraryId is null ? null : _summary?.Criteria.FirstOrDefault(c => c.LibraryId == libraryId)?.DisplayText;
+    private CriterionDefinitionDto? Criterion(string? libraryId) =>
+        libraryId is null ? null : _summary?.Criteria.FirstOrDefault(c => c.LibraryId == libraryId);
+
+    /// <summary>
+    /// An exclusion criterion's step counts the patients left once those with its condition are
+    /// excluded, so "Sepsis: 5" would read as five patients with sepsis - it's named "Without “Sepsis”".
+    /// </summary>
+    private string StepName(FunnelStepDto step)
+    {
+        var criterion = Criterion(step.LibraryId);
+        var name = criterion?.DisplayText ?? step.Label ?? string.Empty;
+        return criterion?.Exclude == true ? Localizer["App.PatientList.FunnelExclusionLabel", name].Value : name;
+    }
 
     private record FunnelChartPoint(string Stage, int Value);
 

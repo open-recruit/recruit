@@ -30,7 +30,7 @@ by writing your own query:
 ![The Trial Editor with a new eligibility criterion selecting patients with a history of essential hypertension](../_img/screenshots/trial-editor/hypertension-criterion-light.png#only-light)
 ![The Trial Editor with a new eligibility criterion selecting patients with a history of essential hypertension](../_img/screenshots/trial-editor/hypertension-criterion-dark.png#only-dark)
 
-Next, you can click on `Submit to FHIR Server` to send the study to the server. The query module will eventually
+Next, you can click on `Submit to FHIR server` to send the study to the server. The query module will eventually
 recognize the new study and add patients to the screening list in a few minutes.
 
 Finally, go back to `Recruitment` → `Trials`, click on your newly-created study and view the recommendations:

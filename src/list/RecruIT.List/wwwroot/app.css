@@ -203,6 +203,12 @@ h1:focus {
   margin-top: 0.125rem;
 }
 
+/* Screening list cells (see PatientList.razor): the clickable wrapper carries the cell's padding
+   so the whole cell opens the patient, so the table's own td padding would double it. */
+td:has(> .patient-cell) {
+  padding: 0;
+}
+
 /* The patient deep-linked from a notification (see PatientList.razor's ?subject=). BbDataTable
    has no per-row class, so its cells carry a marker class and the row is tinted from here. */
 tr:has(.patient-row-highlight) > td {
@@ -211,12 +217,6 @@ tr:has(.patient-row-highlight) > td {
 
 tr:has(.patient-row-highlight) > td:first-child {
   box-shadow: inset 3px 0 0 var(--primary);
-}
-
-/* Screening list cells (see PatientList.razor): the clickable wrapper carries the cell's padding
-   so the whole cell opens the patient, so the table's own td padding would double it. */
-td:has(> .patient-cell) {
-  padding: 0;
 }
 
 /* The patient name is the row's keyboard stop - drawn inside the cell, which clips overflow. */

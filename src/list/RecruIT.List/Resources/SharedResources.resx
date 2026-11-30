@@ -217,6 +217,10 @@
   <data name="App.PatientList.FunnelTotalPopulationLabel" xml:space="preserve">
     <value>Total screened</value>
   </data>
+  <data name="App.PatientList.FunnelExclusionLabel" xml:space="preserve">
+    <value>Without “{0}”</value>
+    <comment>Funnel step of an exclusion criterion: the patients left once those with its condition are excluded.</comment>
+  </data>
   <data name="App.PatientsPage.LoadErrorTitle" xml:space="preserve">
     <value>Could not load patients</value>
   </data>
