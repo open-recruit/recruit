@@ -87,13 +87,16 @@ else if (_summary is not null && _queue is not null)
                                 }
                             </div>
                             <h2 id="review-patient-name" class="bb:text-xl bb:font-semibold">@patient.DisplayName</h2>
-                            <p class="bb:text-sm bb:text-muted-foreground">
-                                @Demographics(patient)
-                                @if (!patient.LastKnownLocationLoaded)
-                                {
-                                    <BbSkeleton Class="bb:ml-2 bb:inline-block bb:h-4 bb:w-24 bb:align-middle" />
-                                }
-                            </p>
+                            <p class="bb:text-sm bb:text-muted-foreground">@Demographics(patient)</p>
+                            @* Where they live above, where they were last seen in the hospital here - as in the patient dialog. *@
+                            @if (!patient.LastKnownLocationLoaded)
+                            {
+                                <BbSkeleton Class="bb:h-4 bb:w-40" />
+                            }
+                            else if (!string.IsNullOrEmpty(patient.LastKnownLocation))
+                            {
+                                <p class="bb:text-sm bb:text-muted-foreground">@patient.LastKnownLocation</p>
+                            }
                         </header>
 
                         <BbSeparator Class="review-card-divider" />
@@ -446,7 +449,7 @@ else if (_summary is not null && _queue is not null)
         _ = MarkSeenAsync(opened);
     }
 
-    /// <summary>"46 yo · f · Ward 3" - the location only once it's loaded and known.</summary>
+    /// <summary>"46 yo · f · Erlangen" - the city only when the patient has a current address with one.</summary>
     private string Demographics(PatientListEntryDto patient) =>
         string.Join(
             " · ",
@@ -454,7 +457,7 @@ else if (_summary is not null && _queue is not null)
             {
                 patient.Age is not null ? Localizer["App.PatientDialog.AgeYo", patient.Age].Value : Localizer["App.Common.AgeUnknown"].Value,
                 patient.Gender is not null ? Localizer[GenderDisplay.GetKey(patient.Gender)].Value : Localizer["App.Common.GenderUnknown"].Value,
-                patient.LastKnownLocation,
+                patient.City,
             }.Where(part => !string.IsNullOrEmpty(part))
         );
 

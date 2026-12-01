@@ -18,8 +18,11 @@ public sealed class ReviewQueueTests(AppFixture app) : PageTest
     public async Task Arrow_key_marks_the_patient_eligible_and_ctrl_z_undoes_it()
     {
         await Page.GotoAsync(app.BaseUrl);
-        await Page.Locator(".trial-card-link").First.ClickAsync();
-        await Page.GetByRole(AriaRole.Link, new() { NameRegex = new("^Review queue") })
+        // Followed rather than clicked: a click can land while the prerendered dashboard is being
+        // swapped for the interactive one and get lost, leaving the test on the dashboard.
+        var trialHref = await Page.Locator(".trial-card-link").First.GetAttributeAsync("href");
+        await Page.GotoAsync($"{app.BaseUrl.TrimEnd('/')}{trialHref}");
+        await Page.GetByRole(AriaRole.Link, new() { NameRegex = new("^Quick Review") })
             .ClickAsync();
         var card = Page.Locator(".review-card-current");
         await Expect(card).ToBeVisibleAsync();

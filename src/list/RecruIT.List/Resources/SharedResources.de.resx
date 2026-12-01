@@ -1177,7 +1177,7 @@
     <value>Prüfwarteschlange</value>
   </data>
   <data name="App.PatientList.ReviewButton" xml:space="preserve">
-    <value>Prüfwarteschlange</value>
+    <value>Schnellprüfung</value>
   </data>
   <data name="App.PatientList.ReviewButtonHint" xml:space="preserve">
     <value>Unentschiedene Patienten nacheinander durchgehen und jeweils als geeignet oder nicht geeignet markieren</value>

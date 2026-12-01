@@ -293,7 +293,7 @@ tr:has(.patient-row-highlight) > td:first-child {
   border-radius: calc(var(--radius) + 4px);
   background-color: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
 }
 
 .review-card-current {
@@ -302,6 +302,7 @@ tr:has(.patient-row-highlight) > td:first-child {
   padding: 1.5rem;
   min-height: 20rem;
   overflow: hidden;
+
   /* Horizontal drags are swipes; vertical ones still scroll the page on touch screens. */
   touch-action: pan-y;
   cursor: grab;
@@ -333,7 +334,7 @@ tr:has(.patient-row-highlight) > td:first-child {
   position: absolute;
   top: 1.25rem;
   padding: 0.25rem 0.75rem;
-  border: 2px solid currentColor;
+  border: 2px solid currentcolor;
   border-radius: var(--radius);
   font-weight: 700;
   font-size: 0.875rem;

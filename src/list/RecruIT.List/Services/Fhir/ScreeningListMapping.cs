@@ -155,6 +155,7 @@ internal static class ScreeningListMapping
             Gender = EnumUtility.GetLiteral(patient?.Gender),
             Phone = TelecomValue(patient, ContactPoint.ContactPointSystem.Phone),
             Email = TelecomValue(patient, ContactPoint.ContactPointSystem.Email),
+            City = CurrentCity(patient),
             Status = EnumUtility.GetLiteral(subject.Status)
                 ?? FhirVocabulary.SubjectStatusCandidate,
             RecommendedDate = FhirBundleHelpers.ParseFhirInstant(entry.Date),
@@ -204,6 +205,23 @@ internal static class ScreeningListMapping
             c.System == FhirVocabulary.SystemDeterminedSubjectStatus
             && c.Code == FhirVocabulary.DeterminedStatusIneligible
         ) ?? false;
+
+    /// <summary>
+    /// The city of the patient's current address: old addresses and ones whose period has ended
+    /// are passed over, and a home address wins over any other kind (work, billing, ...).
+    /// </summary>
+    public static string? CurrentCity(Patient? patient, DateTimeOffset? now = null)
+    {
+        var today = now ?? DateTimeOffset.UtcNow;
+        return (patient?.Address ?? [])
+            .Where(a => !string.IsNullOrWhiteSpace(a.City) && a.Use != Address.AddressUse.Old)
+            .Where(a =>
+                FhirBundleHelpers.ParseFhirInstant(a.Period?.End) is not { } end || end > today
+            )
+            .OrderBy(a => a.Use == Address.AddressUse.Home ? 0 : 1)
+            .Select(a => a.City.Trim())
+            .FirstOrDefault();
+    }
 
     private static string? TelecomValue(Patient? patient, ContactPoint.ContactPointSystem system) =>
         patient?.Telecom?.FirstOrDefault(t => t.System == system)?.Value;

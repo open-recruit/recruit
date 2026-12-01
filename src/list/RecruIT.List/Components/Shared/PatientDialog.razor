@@ -24,6 +24,11 @@
                     <span class="bb:text-sm bb:font-normal bb:text-muted-foreground" style="line-height: 1;">
                         @(Patient.Age is not null ? Localizer["App.PatientDialog.AgeYo", Patient.Age] : Localizer["App.Common.AgeUnknown"])
                         &middot; @(Patient.Gender is not null ? Localizer[GenderDisplay.GetKey(Patient.Gender)].Value : Localizer["App.Common.GenderUnknown"].Value)
+                        @if (!string.IsNullOrEmpty(Patient.City))
+                        {
+                            @* A string, not markup: Razor drops the leading whitespace of markup inside a code block. *@
+                            @($" · {Patient.City}")
+                        }
                     </span>
                 </div>
                 @if (!string.IsNullOrEmpty(Patient.LastKnownLocation))

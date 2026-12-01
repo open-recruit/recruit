@@ -1014,7 +1014,7 @@
     <value>Review queue</value>
   </data>
   <data name="App.PatientList.ReviewButton" xml:space="preserve">
-    <value>Review queue</value>
+    <value>Quick Review</value>
   </data>
   <data name="App.PatientList.ReviewButtonHint" xml:space="preserve">
     <value>Go through the undecided patients one at a time and mark each eligible or ineligible</value>

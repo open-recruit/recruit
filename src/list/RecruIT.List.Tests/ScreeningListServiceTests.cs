@@ -183,6 +183,7 @@ public sealed class ScreeningListServiceTests(FhirServerFixture fhir) : IDisposa
             new ContactPoint(ContactPoint.ContactPointSystem.Phone, null, "+49 123"),
             new ContactPoint(ContactPoint.ContactPointSystem.Email, null, "older@example.com"),
         ];
+        older.Address = [new Address { Use = Address.AddressUse.Home, City = "Erlangen" }];
         var newer = _data.Patient("Newer", "Doe");
         var olderSubject = _data.Subject(study, older);
         var newerSubject = _data.Subject(study, newer, Status.OnStudy);
@@ -212,6 +213,8 @@ public sealed class ScreeningListServiceTests(FhirServerFixture fhir) : IDisposa
         var olderEntry = patients[1];
         Assert.Equal(older.GetMedicalRecordNumber(), olderEntry.MedicalRecordNumber);
         Assert.Equal(("+49 123", "older@example.com"), (olderEntry.Phone, olderEntry.Email));
+        Assert.Equal("Erlangen", olderEntry.City);
+        Assert.Null(patients[0].City);
         Assert.True(olderEntry.SystemDeterminedIneligible);
         Assert.False(patients[0].SystemDeterminedIneligible);
         Assert.Equal(
