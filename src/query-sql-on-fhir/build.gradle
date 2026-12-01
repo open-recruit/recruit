@@ -16,7 +16,7 @@ plugins {
 // for every io.opentelemetry(.instrumentation) artifact so the whole graph stays mutually consistent.
 dependencyManagement {
     imports {
-        mavenBom 'io.opentelemetry:opentelemetry-bom:1.67.0'
+        mavenBom 'io.opentelemetry:opentelemetry-bom:1.68.0'
         mavenBom 'io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:2.30.0-alpha'
     }
 }
@@ -25,14 +25,14 @@ dependencies {
     implementation project(':fhir-constants')
 
     implementation 'com.github.slugify:slugify:4.0.1'
-    implementation 'io.github.diz-uker:to-fhir-starter:0.2.21'
-    implementation 'io.github.diz-uker:fhir-ig-constants:0.2.21'
+    implementation 'io.github.diz-uker:to-fhir-starter:0.2.23'
+    implementation 'io.github.diz-uker:fhir-ig-constants:0.2.23'
 
     // https://mvnrepository.com/artifact/io.trino/trino-jdbc
     implementation 'io.trino:trino-jdbc:484'
     // https://mvnrepository.com/artifact/org.duckdb/duckdb_jdbc
     // alternative to Trino for querying FHIR resources directly, e.g. NDJSON files, without a lakehouse
-    implementation 'org.duckdb:duckdb_jdbc:2.0.0.0'
+    implementation 'org.duckdb:duckdb_jdbc:2.0.0.1'
 
     // Reads the standard OTEL_* env vars itself (see application.yml) and, via classpath
     // detection, auto-instruments the JdbcTemplate-backed Trino DataSource and the @Scheduled

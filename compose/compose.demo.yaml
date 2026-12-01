@@ -136,7 +136,7 @@ services:
         condition: service_completed_successfully
 
   seaweedfs:
-    image: docker.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
+    image: docker.io/chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
     restart: unless-stopped
     # the image's own seaweed user. Setting it here skips the entrypoint's chown + su-exec dance,
     # which would otherwise need CAP_CHOWN/CAP_SETUID/CAP_SETGID.
@@ -175,7 +175,7 @@ services:
   convert-to-delta:
     # the fhir-to-lakehouse image already ships Pathling, Delta Lake, and hadoop-aws along with all
     # their jars, so nothing needs to be downloaded at runtime.
-    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.15.0@sha256:c3f19ce27a4a895042857b8d545e081a51b775aff1e9aa37eae4a720ba51456a
+    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.17.0@sha256:fdc5f18af3c3d13697604fea27976df7331d8ee8c0ba3bae1b602d62155bf2cd
     ipc: none
     security_opt:
       - "no-new-privileges:true"
@@ -220,7 +220,7 @@ services:
         condition: service_healthy
 
   warehousekeeper:
-    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.15.0@sha256:c3f19ce27a4a895042857b8d545e081a51b775aff1e9aa37eae4a720ba51456a
+    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.17.0@sha256:fdc5f18af3c3d13697604fea27976df7331d8ee8c0ba3bae1b602d62155bf2cd
     restart: "no"
     ipc: none
     security_opt:
@@ -251,7 +251,7 @@ services:
         condition: service_started
 
   hive-metastore:
-    image: ghcr.io/miracum/util-images/hive-metastore:v1.4.3@sha256:91f6a16a2d80911f5cf1e411bb36590df763269f3ff1efbff4f811eb63d56483
+    image: ghcr.io/miracum/util-images/hive-metastore:v1.4.5@sha256:b92d2b0127c1c7d1acfe1a50dfa77f91802c14999dc43053c71c9045b4812d98
     restart: unless-stopped
     ipc: none
     security_opt:

@@ -57,7 +57,7 @@ jar {
 }
 
 jacoco {
-    toolVersion = '0.8.15'
+    toolVersion = '0.8.16'
 }
 
 jacocoTestReport {
@@ -73,6 +73,6 @@ spotless {
 }
 
 checkstyle {
-    toolVersion = '14.3.0'
+    toolVersion = '14.4.0'
     configFile = file('../config/checkstyle/checkstyle.xml')
 }

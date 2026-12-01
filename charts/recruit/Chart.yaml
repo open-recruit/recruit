@@ -27,7 +27,7 @@ dependencies:
     repository: https://maildev.github.io/helm/
     version: 0.2.0
   - name: postgres
-    version: 0.21.2
+    version: 0.22.1
     repository: oci://registry-1.docker.io/cloudpirates
     condition: postgres.enabled
   - name: common

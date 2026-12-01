@@ -137,7 +137,7 @@ syntheticPatients:
   image: # +doc-gen:ignore
     registry: ghcr.io
     repository: miracum/ig-build-tools
-    tag: v2.4.3@sha256:45399d5fcbaf62a9c4ed7f85b5b449c947ce2ab06bfb9b87ea482fd582d6d605
+    tag: v2.6.1@sha256:77825ffad88656e5c07df8e6b62866f0473cacfed61a25f953d431c5ec47de72
 
 externalFhirServer:
   # -- URL of an external FHIR Server - only used when `fhirserver.enabled` is set to `false`
@@ -681,7 +681,7 @@ kubectl: # +doc-gen:ignore
   image:
     registry: docker.io
     repository: alpine/k8s
-    tag: 1.37.1@sha256:712dc5385d1c1a3f83b747fa9e40f64d433a97f72ff42f9755ff7dd1f62846e4
+    tag: 1.37.2@sha256:7a82aeefea3d554a43a8676b137f2b88bae6c1fe11c13862b191b3a086cc28c0
 
 tests:
   automountServiceAccountToken: false

@@ -20,7 +20,7 @@ dependencyManagement {
 
 dependencies {
     implementation project(':fhir-constants')
-    implementation 'io.github.diz-uker:to-fhir-starter:0.2.21'
+    implementation 'io.github.diz-uker:to-fhir-starter:0.2.23'
     implementation 'com.github.slugify:slugify:4.0.1'
     implementation 'org.springframework.cloud:spring-cloud-starter-stream-kafka'
     implementation 'org.miracum:kafka-fhir-serializer:3.0.0'

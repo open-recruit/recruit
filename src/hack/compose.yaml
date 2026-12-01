@@ -101,7 +101,7 @@ services:
         condition: service_completed_successfully
 
   jaeger:
-    image: docker.io/jaegertracing/jaeger:2.22.0@sha256:836b967b5abcf1f7758066aa6b348619267a2f1459f72d472840570f9bd88a17
+    image: docker.io/jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
     environment:
       COLLECTOR_OTLP_ENABLED: true
     ports:
@@ -132,7 +132,7 @@ services:
       - "127.0.0.1:2080:1080"
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1@sha256:a78d6b79572168cb25886b80a8b5b8d4ed4390743e3eecb810538683e209dd6b
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
     restart: unless-stopped
     ipc: none
     security_opt:
@@ -161,7 +161,7 @@ services:
       - "127.0.0.1:8083:8080"
 
   seaweedfs:
-    image: docker.io/chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
+    image: docker.io/chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
     restart: unless-stopped
     # the image's own seaweed user. Setting it here skips the entrypoint's chown + su-exec dance,
     # which would otherwise need CAP_CHOWN/CAP_SETUID/CAP_SETGID.
@@ -203,7 +203,7 @@ services:
 
   upload-to-fhir-server:
     # the image is overkill, but it is the only one that has the necessary tools and is up-to-date
-    image: ghcr.io/chgl/kube-powertools:v2.6.13@sha256:5e6cab6409850248d60d3686f02bf903f5f25aa8aa72058031aa5427d7f1c5cf
+    image: ghcr.io/chgl/kube-powertools:v2.7.2@sha256:316230172a1ef02a94c29c711d928a3a03fa58e1c97670bfa51c48fef756f29a
     ipc: none
     security_opt:
       - "no-new-privileges:true"
@@ -244,7 +244,7 @@ services:
   convert-to-delta:
     # the fhir-to-lakehouse image already ships Pathling, Delta Lake, and hadoop-aws along with all
     # their jars, so nothing needs to be downloaded at runtime.
-    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.15.0@sha256:c3f19ce27a4a895042857b8d545e081a51b775aff1e9aa37eae4a720ba51456a
+    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.17.0@sha256:fdc5f18af3c3d13697604fea27976df7331d8ee8c0ba3bae1b602d62155bf2cd
     ipc: none
     security_opt:
       - "no-new-privileges:true"
@@ -291,7 +291,7 @@ services:
           memory: 4G
 
   warehousekeeper:
-    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.15.0@sha256:c3f19ce27a4a895042857b8d545e081a51b775aff1e9aa37eae4a720ba51456a
+    image: ghcr.io/bzkf/fhir-to-lakehouse:v1.17.0@sha256:fdc5f18af3c3d13697604fea27976df7331d8ee8c0ba3bae1b602d62155bf2cd
     ipc: none
     security_opt:
       - "no-new-privileges:true"
@@ -321,7 +321,7 @@ services:
         condition: service_started
 
   hive-metastore:
-    image: ghcr.io/miracum/util-images/hive-metastore:v1.4.3@sha256:91f6a16a2d80911f5cf1e411bb36590df763269f3ff1efbff4f811eb63d56483
+    image: ghcr.io/miracum/util-images/hive-metastore:v1.4.5@sha256:b92d2b0127c1c7d1acfe1a50dfa77f91802c14999dc43053c71c9045b4812d98
     ipc: none
     security_opt:
       - "no-new-privileges:true"
