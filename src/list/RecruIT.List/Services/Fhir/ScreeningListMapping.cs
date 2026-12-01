@@ -219,7 +219,7 @@ internal static class ScreeningListMapping
                 FhirBundleHelpers.ParseFhirInstant(a.Period?.End) is not { } end || end > today
             )
             .OrderBy(a => a.Use == Address.AddressUse.Home ? 0 : 1)
-            .Select(a => a.City.Trim())
+            .Select(a => a.City!.Trim())
             .FirstOrDefault();
     }
 
