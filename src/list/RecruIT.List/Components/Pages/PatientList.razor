@@ -35,6 +35,18 @@ else if (_summary is not null)
             }
         </div>
         <div class="bb:flex bb:shrink-0 bb:items-center bb:gap-2">
+            @if (_canEdit && ReviewableCount > 0)
+            {
+                @* The quick way through the undecided patients - the list's main job, so the one filled button.
+                   A link rather than a click handler, so it can be opened in a new tab next to the list. *@
+                <BbButton Class="bb:shrink-0" Href="@($"/trials/{ListId}/review")" title="@Localizer["App.PatientList.ReviewButtonHint"]">
+                    <Icon><LucideIcon Name="layers" Size="16" /></Icon>
+                    <ChildContent>
+                        @Localizer["App.PatientList.ReviewButton"]
+                        <BbBadge Variant="BadgeVariant.Secondary" Class="bb:ml-1">@ReviewableCount</BbBadge>
+                    </ChildContent>
+                </BbButton>
+            }
             @if (_summary.Criteria.Count > 0 || FunnelChartData is { Count: > 0 })
             {
                 @* Labelled rather than icon-only like its neighbours: the criteria are the trial's most important
@@ -367,7 +379,10 @@ else if (_summary is not null)
 
     private bool Matches(string? value) => value?.Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase) ?? false;
 
-    private bool IsNew(PatientListEntryDto patient) => _unreadBySubject.ContainsKey(patient.ResearchSubjectId);
+    /// <summary>Patients the review queue would show - see ReviewQueue.ReviewableStatuses.</summary>
+    private int ReviewableCount => _patients.Count(ReviewQueue.IsReviewable);
+
+    private bool IsNew(PatientListEntryDto patient) =>_unreadBySubject.ContainsKey(patient.ResearchSubjectId);
 
     private List<CriterionDefinitionDto> InclusionCriteria => _summary?.Criteria.Where(c => !c.Exclude).ToList() ?? [];
 

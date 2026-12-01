@@ -1173,4 +1173,82 @@
   <data name="App.CriteriaManager.PreviewShowJson" xml:space="preserve">
     <value>Bundle-JSON anzeigen</value>
   </data>
+  <data name="App.Review.Title" xml:space="preserve">
+    <value>Prüfwarteschlange</value>
+  </data>
+  <data name="App.PatientList.ReviewButton" xml:space="preserve">
+    <value>Prüfwarteschlange</value>
+  </data>
+  <data name="App.PatientList.ReviewButtonHint" xml:space="preserve">
+    <value>Unentschiedene Patienten nacheinander durchgehen und jeweils als geeignet oder nicht geeignet markieren</value>
+  </data>
+  <data name="App.Review.ReadOnlyTitle" xml:space="preserve">
+    <value>Nur Ansicht</value>
+  </data>
+  <data name="App.Review.ReadOnlyDescription" xml:space="preserve">
+    <value>Sie können die Warteschlange dieser Studie durchsehen, aber nur Studienkoordinatoren können Patienten als geeignet oder nicht geeignet markieren.</value>
+  </data>
+  <data name="App.Review.EmptyTitle" xml:space="preserve">
+    <value>Nichts zu prüfen</value>
+  </data>
+  <data name="App.Review.EmptyDescription" xml:space="preserve">
+    <value>Kein Patient auf dieser Liste wartet auf eine Eignungsentscheidung - alle sind über Kandidat und Screening hinaus.</value>
+  </data>
+  <data name="App.Review.BackToList" xml:space="preserve">
+    <value>Zurück zur Screening-Liste</value>
+  </data>
+  <data name="App.Review.Progress" xml:space="preserve">
+    <value>{0} von {1} geprüft</value>
+  </data>
+  <data name="App.Review.ProgressLabel" xml:space="preserve">
+    <value>Prüffortschritt</value>
+  </data>
+  <data name="App.Review.TallyEligible" xml:space="preserve">
+    <value>{0} geeignet</value>
+  </data>
+  <data name="App.Review.TallyIneligible" xml:space="preserve">
+    <value>{0} nicht geeignet</value>
+  </data>
+  <data name="App.Review.TallySkipped" xml:space="preserve">
+    <value>{0} übersprungen</value>
+  </data>
+  <data name="App.Review.RecommendedOn" xml:space="preserve">
+    <value>Vorgeschlagen am {0}</value>
+  </data>
+  <data name="App.Review.CriteriaUnavailable" xml:space="preserve">
+    <value>Die Eignungskriterien konnten nicht geladen werden. Öffnen Sie die Details, um sie zu prüfen.</value>
+  </data>
+  <data name="App.Review.OpenDetails" xml:space="preserve">
+    <value>Details, Notizen und Verlauf</value>
+  </data>
+  <data name="App.Review.ActionsLabel" xml:space="preserve">
+    <value>Eignungsentscheidung</value>
+  </data>
+  <data name="App.Review.Skip" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="App.Review.GestureHint" xml:space="preserve">
+    <value>Karte nach rechts wischen für geeignet, nach links für nicht geeignet - oder die Pfeiltasten verwenden.</value>
+  </data>
+  <data name="App.Review.DoneTitle" xml:space="preserve">
+    <value>Warteschlange geprüft</value>
+  </data>
+  <data name="App.Review.DoneDescription" xml:space="preserve">
+    <value>{0} geeignet, {1} nicht geeignet, {2} übersprungen.</value>
+  </data>
+  <data name="App.Review.ReviewSkipped" xml:space="preserve">
+    <value>{0} übersprungene prüfen</value>
+  </data>
+  <data name="App.Review.Undo" xml:space="preserve">
+    <value>Rückgängig</value>
+  </data>
+  <data name="App.Review.UndoError" xml:space="preserve">
+    <value>Rückgängigmachen fehlgeschlagen</value>
+  </data>
+  <data name="App.Review.LastSkipped" xml:space="preserve">
+    <value>{0} übersprungen</value>
+  </data>
+  <data name="App.Review.LastMarked" xml:space="preserve">
+    <value>{0} als {1} markiert</value>
+  </data>
 </root>

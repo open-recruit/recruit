@@ -276,3 +276,152 @@ tr:has(.patient-row-highlight) > td:first-child {
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   gap: 0.75rem 1rem;
 }
+
+/* The review queue (see Review.razor, Review.razor.js): one patient card at a time, centred and no
+   wider than reads comfortably, with the next card peeking out underneath. */
+.review-layout {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.review-stack {
+  position: relative;
+}
+
+.review-card {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.review-card-current {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem;
+  min-height: 20rem;
+  overflow: hidden;
+  /* Horizontal drags are swipes; vertical ones still scroll the page on touch screens. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: text;
+  animation: review-card-in 180ms ease-out;
+}
+
+.review-card-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.review-card-behind {
+  position: absolute;
+  inset: 0.75rem 1rem -0.75rem;
+  background-color: var(--muted);
+}
+
+@keyframes review-card-in {
+  from {
+    transform: scale(0.97);
+    opacity: 0.6;
+  }
+}
+
+/* "Eligible" / "Ineligible" stamps that fade in as the card is dragged towards a side - --swipe
+   goes from -1 (ineligible) to 1 (eligible), set by Review.razor.js. */
+.review-stamp {
+  position: absolute;
+  top: 1.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.review-stamp-eligible {
+  left: 1.25rem;
+  color: var(--color-green-accent);
+  background-color: var(--color-green-accent-bg);
+  transform: rotate(-8deg);
+  opacity: clamp(0, var(--swipe, 0), 1);
+}
+
+.review-stamp-ineligible {
+  right: 1.25rem;
+  color: var(--destructive);
+  background-color: var(--card);
+  transform: rotate(8deg);
+  opacity: clamp(0, calc(var(--swipe, 0) * -1), 1);
+}
+
+.review-actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* German labels ("Nicht geeignet") run long: one line, with less of the large size's side padding. */
+.review-actions > * {
+  white-space: nowrap;
+  padding-inline: 1rem;
+}
+
+.review-actions kbd {
+  margin-left: 0.375rem;
+}
+
+.review-action-eligible {
+  color: var(--color-green-accent);
+  border-color: color-mix(in oklab, var(--color-green-accent) 45%, var(--border));
+}
+
+.review-action-eligible:hover:not(:disabled) {
+  background-color: var(--color-green-accent-bg);
+  color: var(--color-green-accent);
+}
+
+.review-action-ineligible {
+  color: var(--destructive);
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+}
+
+.review-action-ineligible:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--destructive) 10%, transparent);
+  color: var(--destructive);
+}
+
+.review-tally {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The last step and its undo, under the card; keeps its height when empty so nothing jumps. */
+.review-last-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.review-last-action kbd {
+  margin-left: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-card-current {
+    animation: none;
+  }
+}
+
+.review-card-divider {
+  margin-block: 1rem;
+}
