@@ -1,5 +1,17 @@
 # Changelog
 
+## [11.3.0](https://github.com/open-recruit/recruit/compare/v11.2.2...v11.3.0) (2026-12-01)
+
+
+### Features
+
+* **ui:** added review queue ([#697](https://github.com/open-recruit/recruit/issues/697)) ([e4603fb](https://github.com/open-recruit/recruit/commit/e4603fbcd575d0998cc4a3e2b6e44cdf4dd967d9))
+
+
+### Miscellaneous Chores
+
+* **deps:** updated all packages to latest major version ([#699](https://github.com/open-recruit/recruit/issues/699)) ([63af493](https://github.com/open-recruit/recruit/commit/63af493dca4a8840fc12588e7095fce5ec2569da))
+
 ## [11.2.2](https://github.com/open-recruit/recruit/compare/v11.2.1...v11.2.2) (2026-11-30)
 
 
