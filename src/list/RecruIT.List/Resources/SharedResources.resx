@@ -1010,4 +1010,82 @@
   <data name="App.CriteriaManager.PreviewShowJson" xml:space="preserve">
     <value>Show bundle JSON</value>
   </data>
+  <data name="App.Review.Title" xml:space="preserve">
+    <value>Review queue</value>
+  </data>
+  <data name="App.PatientList.ReviewButton" xml:space="preserve">
+    <value>Quick Review</value>
+  </data>
+  <data name="App.PatientList.ReviewButtonHint" xml:space="preserve">
+    <value>Go through the undecided patients one at a time and mark each eligible or ineligible</value>
+  </data>
+  <data name="App.Review.ReadOnlyTitle" xml:space="preserve">
+    <value>View only</value>
+  </data>
+  <data name="App.Review.ReadOnlyDescription" xml:space="preserve">
+    <value>You can look through this trial's queue, but only study coordinators can mark patients eligible or ineligible.</value>
+  </data>
+  <data name="App.Review.EmptyTitle" xml:space="preserve">
+    <value>Nothing to review</value>
+  </data>
+  <data name="App.Review.EmptyDescription" xml:space="preserve">
+    <value>No patient on this list is waiting for an eligibility decision - every one is past candidate and screening.</value>
+  </data>
+  <data name="App.Review.BackToList" xml:space="preserve">
+    <value>Back to screening list</value>
+  </data>
+  <data name="App.Review.Progress" xml:space="preserve">
+    <value>{0} of {1} reviewed</value>
+  </data>
+  <data name="App.Review.ProgressLabel" xml:space="preserve">
+    <value>Review progress</value>
+  </data>
+  <data name="App.Review.TallyEligible" xml:space="preserve">
+    <value>{0} eligible</value>
+  </data>
+  <data name="App.Review.TallyIneligible" xml:space="preserve">
+    <value>{0} ineligible</value>
+  </data>
+  <data name="App.Review.TallySkipped" xml:space="preserve">
+    <value>{0} skipped</value>
+  </data>
+  <data name="App.Review.RecommendedOn" xml:space="preserve">
+    <value>Recommended {0}</value>
+  </data>
+  <data name="App.Review.CriteriaUnavailable" xml:space="preserve">
+    <value>The eligibility criteria couldn't be loaded. Open the details to check them.</value>
+  </data>
+  <data name="App.Review.OpenDetails" xml:space="preserve">
+    <value>Details, notes and history</value>
+  </data>
+  <data name="App.Review.ActionsLabel" xml:space="preserve">
+    <value>Eligibility decision</value>
+  </data>
+  <data name="App.Review.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="App.Review.GestureHint" xml:space="preserve">
+    <value>Swipe the card right for eligible, left for ineligible - or use the arrow keys.</value>
+  </data>
+  <data name="App.Review.DoneTitle" xml:space="preserve">
+    <value>Queue reviewed</value>
+  </data>
+  <data name="App.Review.DoneDescription" xml:space="preserve">
+    <value>{0} eligible, {1} ineligible, {2} skipped.</value>
+  </data>
+  <data name="App.Review.ReviewSkipped" xml:space="preserve">
+    <value>Review {0} skipped</value>
+  </data>
+  <data name="App.Review.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="App.Review.UndoError" xml:space="preserve">
+    <value>Could not undo</value>
+  </data>
+  <data name="App.Review.LastSkipped" xml:space="preserve">
+    <value>Skipped {0}</value>
+  </data>
+  <data name="App.Review.LastMarked" xml:space="preserve">
+    <value>{0} marked {1}</value>
+  </data>
 </root>

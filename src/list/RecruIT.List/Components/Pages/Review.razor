@@ -1,0 +1,621 @@
+@page "/trials/{ListId}/review"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject ScreeningListService ScreeningListService
+@inject ResearchSubjectService ResearchSubjectService
+@inject PatientRecordService PatientRecordService
+@inject TrialAccessService AccessService
+@inject NotificationSubscriptionService NotificationSubscriptionService
+@inject NotificationInboxState NotificationInboxState
+@inject BreadcrumbState BreadcrumbState
+@inject ErrorReporter Errors
+@inject ToastService Toast
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResources> Localizer
+
+<PageTitle>@Localizer["App.Review.Title"]@(_summary is null ? null : $" · {_summary.StudyAcronym}")</PageTitle>
+
+@if (_loading)
+{
+    <div class="review-layout">
+        <BbSkeleton Class="bb:mb-4 bb:h-6 bb:w-64" />
+        <BbSkeleton Class="bb:h-96 bb:w-full" />
+    </div>
+}
+else if (_errorMessage is not null)
+{
+    <BbAlert Variant="AlertVariant.Danger">
+        <BbAlertTitle>@Localizer["App.PatientList.LoadErrorTitle"]</BbAlertTitle>
+        <BbAlertDescription>@_errorMessage</BbAlertDescription>
+    </BbAlert>
+}
+else if (_summary is not null && _queue is not null)
+{
+    <div class="review-layout" @ref="_root">
+        @if (!_canEdit)
+        {
+            <BbAlert Variant="AlertVariant.Default" Class="bb:mb-4">
+                <BbAlertTitle>@Localizer["App.Review.ReadOnlyTitle"]</BbAlertTitle>
+                <BbAlertDescription>@Localizer["App.Review.ReadOnlyDescription"]</BbAlertDescription>
+            </BbAlert>
+        }
+
+        @if (_queue.Total == 0)
+        {
+            <BbEmpty Title="@Localizer["App.Review.EmptyTitle"]" Description="@Localizer["App.Review.EmptyDescription"]">
+                <BbButton Variant="ButtonVariant.Outline" OnClick="BackToList">@Localizer["App.Review.BackToList"]</BbButton>
+            </BbEmpty>
+        }
+        else
+        {
+            <div class="bb:mb-4 bb:space-y-2">
+                <div class="bb:flex bb:flex-wrap bb:items-baseline bb:justify-between bb:gap-2 bb:text-sm">
+                    <span class="bb:font-medium">@Localizer["App.Review.Progress", _queue.Done, _queue.Total]</span>
+                    <span class="bb:text-muted-foreground review-tally">
+                        @Localizer["App.Review.TallyEligible", _queue.EligibleCount]
+                        &middot; @Localizer["App.Review.TallyIneligible", _queue.IneligibleCount]
+                        &middot; @Localizer["App.Review.TallySkipped", _queue.SkippedCount]
+                    </span>
+                </div>
+                <BbProgress Value="_queue.Done" Max="_queue.Total" aria-label="@Localizer["App.Review.ProgressLabel"]" />
+            </div>
+
+            @if (_queue.Current is { } patient)
+            {
+                <div class="review-stack">
+                    @if (_queue.Next is not null)
+                    {
+                        @* The card underneath, so the queue reads as a stack; its content shows once it's on top. *@
+                        <div class="review-card review-card-behind" aria-hidden="true"></div>
+                    }
+                    <article @key="patient.ResearchSubjectId" class="review-card review-card-current"
+                             aria-labelledby="review-patient-name" aria-busy="@(_busy ? "true" : "false")">
+                        <span class="review-stamp review-stamp-eligible" aria-hidden="true">@Localizer["App.Status.Eligible"]</span>
+                        <span class="review-stamp review-stamp-ineligible" aria-hidden="true">@Localizer["App.Status.Ineligible"]</span>
+
+                        <header class="bb:space-y-1">
+                            <div class="bb:flex bb:flex-wrap bb:items-center bb:gap-2">
+                                <StatusBadge Status="@patient.Status" />
+                                @if (patient.SystemDeterminedIneligible)
+                                {
+                                    <BbBadge Variant="BadgeVariant.Outline">@Localizer["App.PatientList.SystemIneligibleBadge"]</BbBadge>
+                                }
+                                @if (patient.RecommendedDate is { } recommended)
+                                {
+                                    <span class="bb:text-xs bb:text-muted-foreground">@Localizer["App.Review.RecommendedOn", recommended.LocalDateTime.ToString("d")]</span>
+                                }
+                            </div>
+                            <h2 id="review-patient-name" class="bb:text-xl bb:font-semibold">@patient.DisplayName</h2>
+                            <p class="bb:text-sm bb:text-muted-foreground">@Demographics(patient)</p>
+                            @* Where they live above, where they were last seen in the hospital here - as in the patient dialog. *@
+                            @if (!patient.LastKnownLocationLoaded)
+                            {
+                                <BbSkeleton Class="bb:h-4 bb:w-40" />
+                            }
+                            else if (!string.IsNullOrEmpty(patient.LastKnownLocation))
+                            {
+                                <p class="bb:text-sm bb:text-muted-foreground">@patient.LastKnownLocation</p>
+                            }
+                        </header>
+
+                        <BbSeparator Class="review-card-divider" />
+
+                        @if (!patient.CriteriaStatusesLoaded)
+                        {
+                            <div class="bb:space-y-2">
+                                <BbSkeleton Class="bb:h-5 bb:w-full" />
+                                <BbSkeleton Class="bb:h-5 bb:w-full" />
+                                <BbSkeleton Class="bb:h-5 bb:w-3/4" />
+                            </div>
+                        }
+                        else if (patient.CriteriaStatuses is null)
+                        {
+                            <p class="bb:text-sm bb:text-muted-foreground">@Localizer["App.Review.CriteriaUnavailable"]</p>
+                        }
+                        else if (patient.CriteriaStatuses.Count == 0)
+                        {
+                            <p class="bb:text-sm bb:text-muted-foreground">@Localizer["App.Criteria.NotAssessed"]</p>
+                        }
+                        else
+                        {
+                            <PatientCriteriaList Criteria="patient.CriteriaStatuses" TrialCriteria="_summary.Criteria" />
+                        }
+
+                        <div class="bb:mt-4">
+                            <BbButton Variant="ButtonVariant.Link" Class="bb:h-auto bb:p-0" OnClick="() => OpenDetails(patient)">
+                                <Icon><LucideIcon Name="panel-right-open" Size="16" /></Icon>
+                                <ChildContent>@Localizer["App.Review.OpenDetails"]</ChildContent>
+                            </BbButton>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="review-actions" role="group" aria-label="@Localizer["App.Review.ActionsLabel"]">
+                    <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Large" Class="review-action-ineligible"
+                              Disabled="@(!_canEdit || _busy)" OnClick="() => DecideAsync(ReviewDecision.Ineligible)">
+                        <Icon><LucideIcon Name="x" Size="18" /></Icon>
+                        <ChildContent>
+                            @Localizer["App.Status.Ineligible"]
+                            <BbKbd Keys="←" aria-hidden="true" />
+                        </ChildContent>
+                    </BbButton>
+                    <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Large"
+                              Disabled="_busy" OnClick="SkipAsync">
+                        <ChildContent>
+                            @Localizer["App.Review.Skip"]
+                            <BbKbd Keys="↓" aria-hidden="true" />
+                        </ChildContent>
+                    </BbButton>
+                    <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Large" Class="review-action-eligible"
+                              Disabled="@(!_canEdit || _busy)" OnClick="() => DecideAsync(ReviewDecision.Eligible)">
+                        <Icon><LucideIcon Name="check" Size="18" /></Icon>
+                        <ChildContent>
+                            @Localizer["App.Status.Eligible"]
+                            <BbKbd Keys="→" aria-hidden="true" />
+                        </ChildContent>
+                    </BbButton>
+                </div>
+                <p class="bb:mt-3 bb:text-center bb:text-xs bb:text-muted-foreground">@Localizer["App.Review.GestureHint"]</p>
+            }
+            else
+            {
+                <BbEmpty Title="@Localizer["App.Review.DoneTitle"]"
+                         Description="@Localizer["App.Review.DoneDescription", _queue.EligibleCount, _queue.IneligibleCount, _queue.SkippedCount]">
+                    <div class="bb:flex bb:flex-wrap bb:justify-center bb:gap-2">
+                        @if (_queue.SkippedCount > 0)
+                        {
+                            <BbButton OnClick="RequeueSkipped">@Localizer["App.Review.ReviewSkipped", _queue.SkippedCount]</BbButton>
+                        }
+                        <BbButton Variant="ButtonVariant.Outline" OnClick="BackToList">@Localizer["App.Review.BackToList"]</BbButton>
+                    </div>
+                </BbEmpty>
+            }
+
+            @* What the last step did, with its undo - announced, so a keyboard or screen reader user hears each decision land. *@
+            <div class="review-last-action" aria-live="polite">
+                @if (_queue.LastAction is { } last)
+                {
+                    <span class="bb:min-w-0 bb:truncate">@LastActionText(last)</span>
+                    <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Disabled="@(_busy || (!_canEdit && last.Decision != ReviewDecision.Skipped))" OnClick="UndoAsync">
+                        <Icon><LucideIcon Name="undo-2" Size="14" /></Icon>
+                        <ChildContent>
+                            @Localizer["App.Review.Undo"]
+                            <BbKbd Keys="Ctrl+Z" Size="KbdSize.Small" aria-hidden="true" />
+                        </ChildContent>
+                    </BbButton>
+                }
+            </div>
+        }
+    </div>
+
+    <PatientDialog Patient="_detailsPatient" PatientChanged="OnDetailsChanged"
+                   Acronym="@_summary.StudyAcronym"
+                   TrialIdentifier="_summary.TrialIdentifier" TrialCriteria="_summary.Criteria" CanEdit="_canEdit" />
+}
+
+@code {
+    [Parameter]
+    public string ListId { get; set; } = string.Empty;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    private TrialSummaryDto? _summary;
+    private ReviewQueue? _queue;
+    private bool _loading = true;
+    private bool _canEdit;
+    private string? _errorMessage;
+    private ClaimsPrincipal _user = new();
+
+    /// <summary>A save or undo is in flight - further gestures are ignored until it's done.</summary>
+    private bool _busy;
+
+    /// <summary>The patient whose full details sheet is open, and their status when it was opened.</summary>
+    private PatientListEntryDto? _detailsPatient;
+    private string? _statusBeforeDetails;
+
+    /// <summary>See PatientList.razor - unread in-app notifications by ResearchSubject id, marked read once a patient is reviewed.</summary>
+    private Dictionary<string, IReadOnlyList<Guid>> _unreadBySubject = [];
+
+    private ElementReference _root;
+    private IJSObjectReference? _module;
+    private IJSObjectReference? _gestures;
+    private bool _gesturesStarted;
+    private DotNetObjectReference<Review>? _selfRef;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = await AuthStateTask.GetUserAsync();
+        try
+        {
+            var (summary, patients) = await ScreeningListService.GetListWithPatientsAsync(ListId, _user);
+            _summary = summary;
+            _queue = new ReviewQueue(patients);
+            var permission = await AccessService.GetPermissionAsync(_user, summary.TrialIdentifier);
+            _canEdit = TrialAccessService.MeetsCoordinatorThreshold(permission);
+            BreadcrumbState.Set(
+                new BreadcrumbItem(Localizer["App.Common.AllTrialsBreadcrumb"], "/"),
+                new BreadcrumbItem(summary.StudyAcronym, $"/trials/{ListId}/patients"),
+                new BreadcrumbItem(Localizer["App.Review.Title"])
+            );
+            _unreadBySubject = await TryLoadUnreadAsync(summary.TrialIdentifier);
+
+            if (_queue.Total > 0)
+            {
+                // Background, like the screening list: the queue is usable while these fill in.
+                _ = LoadCriteriaStatusesAsync(summary.TrialIdentifier, patients);
+                _ = LoadLocationsAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = Errors.Report(ex, "load the trial's review queue", Localizer["App.PatientList.LoadErrorFallback"]);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The root only exists once the queue has loaded, which can be a later render than the first.
+        // Flagged before the first await: another render can land while the import is pending, and a
+        // second init would register every gesture twice.
+        if (_gesturesStarted || _queue is null || _root.Context is null)
+        {
+            return;
+        }
+
+        _gesturesStarted = true;
+        try
+        {
+            _module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Pages/Review.razor.js");
+            _selfRef = DotNetObjectReference.Create(this);
+            _gestures = await _module.InvokeAsync<IJSObjectReference>("init", _root, _selfRef);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Circuit gone - nothing to wire up.
+        }
+    }
+
+    /// <summary>
+    /// A swipe or keyboard shortcut from Review.razor.js. Unlike an event handler, a JS-invoked call
+    /// doesn't re-render the component when it's done, hence the explicit StateHasChanged.
+    /// </summary>
+    [JSInvokable]
+    public Task OnGesture(string gesture) =>
+        InvokeAsync(async () =>
+        {
+            await (gesture switch
+            {
+                "eligible" => DecideAsync(ReviewDecision.Eligible),
+                "ineligible" => DecideAsync(ReviewDecision.Ineligible),
+                "skip" => SkipAsync(),
+                "undo" => UndoAsync(),
+                _ => Task.CompletedTask,
+            });
+            StateHasChanged();
+        });
+
+    private async Task DecideAsync(ReviewDecision decision)
+    {
+        if (_busy || _queue?.Current is not { } patient || _summary is null)
+        {
+            return;
+        }
+
+        if (!_canEdit)
+        {
+            // A swipe from a read-only reviewer: put the card back rather than pretend it was saved.
+            await ResetCardAsync();
+            return;
+        }
+
+        var newStatus = decision == ReviewDecision.Eligible ? "eligible" : "ineligible";
+        var previousStatus = patient.Status;
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            // Saving and the card flying off run together; the queue only moves on once the save landed.
+            var save = ResearchSubjectService.UpdateStatusAsync(patient.ResearchSubjectId, newStatus, _summary.TrialIdentifier, _user);
+            var fly = FlyOutAsync(newStatus);
+            DateTimeOffset? updatedAt;
+            try
+            {
+                updatedAt = await save;
+            }
+            catch (Exception ex)
+            {
+                await fly;
+                await ResetCardAsync();
+                Toast.Error(Errors.Report(ex, "update the patient's status"), Localizer["App.Toast.StatusUpdateError"]);
+                return;
+            }
+
+            await fly;
+            patient.Status = newStatus;
+            patient.LastUpdated = updatedAt ?? DateTimeOffset.UtcNow;
+            _queue.Decide(decision, previousStatus);
+            await MarkSeenAsync(patient);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task SkipAsync()
+    {
+        if (_busy || _queue?.Current is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            await FlyOutAsync("skip");
+            _queue.Skip();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task UndoAsync()
+    {
+        if (_busy || _queue?.LastAction is not { } last || _summary is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            if (last.Decision != ReviewDecision.Skipped && last.Patient.Status != last.PreviousStatus)
+            {
+                if (!_canEdit)
+                {
+                    return;
+                }
+
+                try
+                {
+                    var updatedAt = await ResearchSubjectService.UpdateStatusAsync(
+                        last.Patient.ResearchSubjectId, last.PreviousStatus, _summary.TrialIdentifier, _user);
+                    last.Patient.Status = last.PreviousStatus;
+                    last.Patient.LastUpdated = updatedAt ?? DateTimeOffset.UtcNow;
+                }
+                catch (Exception ex)
+                {
+                    Toast.Error(Errors.Report(ex, "undo the patient's status change"), Localizer["App.Review.UndoError"]);
+                    return;
+                }
+            }
+
+            _queue.Undo();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void RequeueSkipped() => _queue?.RequeueSkipped();
+
+    private void OpenDetails(PatientListEntryDto patient)
+    {
+        _detailsPatient = patient;
+        _statusBeforeDetails = patient.Status;
+    }
+
+    /// <summary>
+    /// The details sheet can change the status too. If it took the patient out of the undecided
+    /// statuses, that counts as this card's decision - undoable like a swipe.
+    /// </summary>
+    private void OnDetailsChanged(PatientListEntryDto? patient)
+    {
+        if (patient is not null)
+        {
+            return;
+        }
+
+        var opened = _detailsPatient;
+        var before = _statusBeforeDetails;
+        _detailsPatient = null;
+        _statusBeforeDetails = null;
+        if (opened is null || before is null || _queue is null
+            || !ReferenceEquals(opened, _queue.Current) || ReviewQueue.IsReviewable(opened))
+        {
+            return;
+        }
+
+        _queue.Decide(
+            opened.Status switch
+            {
+                "eligible" => ReviewDecision.Eligible,
+                "ineligible" => ReviewDecision.Ineligible,
+                _ => ReviewDecision.Other,
+            },
+            before
+        );
+        _ = MarkSeenAsync(opened);
+    }
+
+    /// <summary>"46 yo · f · Erlangen" - the city only when the patient has a current address with one.</summary>
+    private string Demographics(PatientListEntryDto patient) =>
+        string.Join(
+            " · ",
+            new[]
+            {
+                patient.Age is not null ? Localizer["App.PatientDialog.AgeYo", patient.Age].Value : Localizer["App.Common.AgeUnknown"].Value,
+                patient.Gender is not null ? Localizer[GenderDisplay.GetKey(patient.Gender)].Value : Localizer["App.Common.GenderUnknown"].Value,
+                patient.City,
+            }.Where(part => !string.IsNullOrEmpty(part))
+        );
+
+    private string LastActionText(ReviewAction action) =>
+        action.Decision switch
+        {
+            ReviewDecision.Skipped => Localizer["App.Review.LastSkipped", action.Patient.DisplayName].Value,
+            _ => Localizer["App.Review.LastMarked", action.Patient.DisplayName, Localizer[StatusDisplay.GetKey(action.Patient.Status)].Value].Value,
+        };
+
+    private void BackToList() => Navigation.NavigateTo($"/trials/{ListId}/patients");
+
+    private async Task FlyOutAsync(string direction)
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.InvokeVoidAsync("flyOut", _root, direction);
+        }
+        catch (JSException ex)
+        {
+            Errors.Swallowed(ex, "animate the review card");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private async Task ResetCardAsync()
+    {
+        if (_module is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _module.InvokeVoidAsync("reset", _root);
+        }
+        catch (JSException ex)
+        {
+            Errors.Swallowed(ex, "reset the review card");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    /// <summary>One search for every patient's criteria, as on the screening list; a failure shows "not available" on each card.</summary>
+    private async Task LoadCriteriaStatusesAsync(TrialIdentifier trialIdentifier, IReadOnlyList<PatientListEntryDto> patients)
+    {
+        IReadOnlyDictionary<string, IReadOnlyList<CriterionStatusDto>>? byPatient;
+        try
+        {
+            byPatient = await PatientRecordService.GetEligibilityCriteriaStatusByPatientAsync(trialIdentifier);
+        }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            Errors.Swallowed(ex, "load the patients' eligibility criteria");
+            byPatient = null;
+        }
+
+        foreach (var patient in patients)
+        {
+            patient.CriteriaStatuses = byPatient is null ? null : byPatient.GetValueOrDefault(patient.PatientId) ?? [];
+            patient.CriteriaStatusesLoaded = true;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>Locations for the queue in its order, a few at a time, so the first cards fill in first.</summary>
+    private async Task LoadLocationsAsync()
+    {
+        if (_queue is null)
+        {
+            return;
+        }
+
+        using var throttle = new SemaphoreSlim(4);
+        await Task.WhenAll(_queue.Pending.ToList().Select(async patient =>
+        {
+            await throttle.WaitAsync();
+            try
+            {
+                var location = await PatientRecordService.GetLatestLocationAsync(patient.PatientId);
+                patient.LastKnownLocation = location?.LocationName;
+            }
+            catch (Exception ex)
+            {
+                Errors.Swallowed(ex, "load the patient's last known location");
+                patient.LastKnownLocation = null;
+            }
+            finally
+            {
+                patient.LastKnownLocationLoaded = true;
+                throttle.Release();
+                await InvokeAsync(StateHasChanged);
+            }
+        }));
+    }
+
+    private async Task<Dictionary<string, IReadOnlyList<Guid>>> TryLoadUnreadAsync(TrialIdentifier trialIdentifier)
+    {
+        try
+        {
+            return new Dictionary<string, IReadOnlyList<Guid>>(
+                await NotificationSubscriptionService.GetUnreadInAppByResearchSubjectAsync(_user, trialIdentifier));
+        }
+        catch (Exception ex)
+        {
+            Errors.Swallowed(ex, "load the unread notifications");
+            return [];
+        }
+    }
+
+    /// <summary>Best-effort, as on the screening list: a reviewed patient's notifications no longer count as new.</summary>
+    private async Task MarkSeenAsync(PatientListEntryDto patient)
+    {
+        if (!_unreadBySubject.Remove(patient.ResearchSubjectId, out var deliveryIds))
+        {
+            return;
+        }
+
+        try
+        {
+            await NotificationSubscriptionService.MarkReadAsync(deliveryIds, _user);
+            await NotificationInboxState.RefreshAsync(_user);
+        }
+        catch (Exception ex)
+        {
+            Errors.Swallowed(ex, "mark the patient's notifications read");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_gestures is not null)
+            {
+                await _gestures.InvokeVoidAsync("dispose");
+                await _gestures.DisposeAsync();
+            }
+
+            if (_module is not null)
+            {
+                await _module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _selfRef?.Dispose();
+    }
+}

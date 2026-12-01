@@ -32,6 +32,9 @@ public sealed class PatientListEntryDto
 
     public string? Email { get; init; }
 
+    /// <summary>The city of the patient's current address - see ScreeningListMapping.CurrentCity.</summary>
+    public string? City { get; init; }
+
     /// <summary>ResearchSubject.status: candidate, screening, eligible, ineligible, on-study, withdrawn.</summary>
     public required string Status { get; set; }
 
