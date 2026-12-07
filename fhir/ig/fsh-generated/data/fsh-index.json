@@ -44,8 +44,8 @@
     "fshName": "ScreeningListType",
     "fshType": "CodeSystem",
     "fshFile": "screeninglist.fsh",
-    "startLine": 19,
-    "endLine": 22
+    "startLine": 22,
+    "endLine": 25
   },
   {
     "outputFile": "Group-eligibility-group-example.json",
@@ -68,8 +68,8 @@
     "fshName": "ScreeningListExample",
     "fshType": "Instance",
     "fshFile": "screeninglist.fsh",
-    "startLine": 37,
-    "endLine": 44
+    "startLine": 53,
+    "endLine": 67
   },
   {
     "outputFile": "Measure-eligibility-funnel-measure-example.json",
@@ -86,6 +86,14 @@
     "fshFile": "eligibility-funnel.fsh",
     "startLine": 60,
     "endLine": 76
+  },
+  {
+    "outputFile": "NamingSystem-device-id.json",
+    "fshName": "DeviceIdentifierSystem",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 40,
+    "endLine": 51
   },
   {
     "outputFile": "NamingSystem-eligibility-assessment-id.json",
@@ -140,8 +148,8 @@
     "fshName": "ScreeningListIdentifierSystem",
     "fshType": "Instance",
     "fshFile": "screeninglist.fsh",
-    "startLine": 24,
-    "endLine": 35
+    "startLine": 27,
+    "endLine": 38
   },
   {
     "outputFile": "NamingSystem-sql-criteria-library-id.json",
@@ -184,12 +192,60 @@
     "endLine": 31
   },
   {
+    "outputFile": "Patient-screening-list-example-patient-1.json",
+    "fshName": "ScreeningListExamplePatient1",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 77,
+    "endLine": 81
+  },
+  {
+    "outputFile": "Patient-screening-list-example-patient-2.json",
+    "fshName": "ScreeningListExamplePatient2",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 83,
+    "endLine": 87
+  },
+  {
+    "outputFile": "Patient-screening-list-example-patient-3.json",
+    "fshName": "ScreeningListExamplePatient3",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 89,
+    "endLine": 93
+  },
+  {
     "outputFile": "ResearchStudy-recruit-research-study-example.json",
     "fshName": "RecruitResearchStudyExample",
     "fshType": "Instance",
     "fshFile": "recruit-researchstudy.fsh",
     "startLine": 12,
     "endLine": 18
+  },
+  {
+    "outputFile": "ResearchSubject-screening-list-example-research-subject-1.json",
+    "fshName": "ScreeningListExampleResearchSubject1",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 95,
+    "endLine": 99
+  },
+  {
+    "outputFile": "ResearchSubject-screening-list-example-research-subject-2.json",
+    "fshName": "ScreeningListExampleResearchSubject2",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 101,
+    "endLine": 105
+  },
+  {
+    "outputFile": "ResearchSubject-screening-list-example-research-subject-3.json",
+    "fshName": "ScreeningListExampleResearchSubject3",
+    "fshType": "Instance",
+    "fshFile": "screeninglist.fsh",
+    "startLine": 107,
+    "endLine": 111
   },
   {
     "outputFile": "SearchParameter-belongs-to-study.json",
@@ -228,8 +284,8 @@
     "fshName": "BelongsToStudy",
     "fshType": "Extension",
     "fshFile": "screeninglist.fsh",
-    "startLine": 12,
-    "endLine": 17
+    "startLine": 15,
+    "endLine": 20
   },
   {
     "outputFile": "StructureDefinition-derived-from-library.json",
@@ -285,7 +341,7 @@
     "fshType": "Profile",
     "fshFile": "screeninglist.fsh",
     "startLine": 4,
-    "endLine": 10
+    "endLine": 13
   },
   {
     "outputFile": "StructureDefinition-sql-query-library.json",

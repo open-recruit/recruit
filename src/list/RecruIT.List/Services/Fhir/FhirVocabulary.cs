@@ -50,6 +50,12 @@ public static class FhirVocabulary
     /// </summary>
     public static string UrlScreeningListIdentifier => Recruit.NamingSystems.ScreeningListId.Uri;
 
+    /// <summary>
+    /// The identifier system for a recruIT module's Device - the list and query modules each
+    /// identify their own Device under it, which a screening List's source references.
+    /// </summary>
+    public static string UrlDeviceIdentifier => Recruit.NamingSystems.DeviceId.Uri;
+
     public const string SystemIdentifierType = "http://terminology.hl7.org/CodeSystem/v2-0203";
     public const string IdentifierTypeMedicalRecordNumber = "MR";
 

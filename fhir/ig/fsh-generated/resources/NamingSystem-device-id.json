@@ -1,0 +1,16 @@
+{
+  "resourceType": "NamingSystem",
+  "id": "device-id",
+  "description": "The identifier system for a recruIT module's Device, e.g. the query module's Device that a screening List's source references.",
+  "name": "DeviceIdentifier",
+  "status": "active",
+  "kind": "identifier",
+  "date": "2026-12-07",
+  "uniqueId": [
+    {
+      "type": "uri",
+      "value": "https://openrecruit.dev/fhir/identifiers/device-id",
+      "preferred": true
+    }
+  ]
+}

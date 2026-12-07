@@ -17,7 +17,6 @@
         "src/list/Dockerfile",
         "src/list/Directory.Build.props",
         "src/buildSrc/src/main/groovy/org.miracum.recruit.java-common-conventions.gradle",
-        "src/query-sql-on-fhir/src/main/resources/application.yml",
         "compose/compose.yaml",
         "docs/configuration/security.md",
         "docs/getting-started/installation.md",

@@ -417,6 +417,21 @@ public final class Recruit {
     }
 
     /**
+     * The identifier system for a recruIT module's Device, e.g. the query module's Device that a screening List's source references.
+     */
+    public static final class DeviceId {
+      private DeviceId() {
+      }
+
+      /**
+       * @return {@code https://openrecruit.dev/fhir/identifiers/device-id}
+       */
+      public static @NonNull String uri() {
+        return "https://openrecruit.dev/fhir/identifiers/device-id";
+      }
+    }
+
+    /**
      * The identifier system for a per-criterion eligibility Observation's business identifier. Derived from the ResearchSubject identifier and the Library identifier of the eligibility criterion.
      */
     public static final class EligibilityAssessmentId {
