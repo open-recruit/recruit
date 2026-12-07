@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.Device;
 import org.hl7.fhir.r4.model.Library;
 import org.hl7.fhir.r4.model.ListResource;
 import org.hl7.fhir.r4.model.Observation;
@@ -43,7 +44,7 @@ class EligibilityBundleBuilderTest {
    */
   @Test
   void buildSubjectAndObservationBundle_withoutUpdateAsCreate_usesConditionalPost() {
-    var sut = new EligibilityBundleBuilder(false, 500);
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch = List.of(new PatientEligibilityResult("patient-1", List.of()));
 
@@ -59,7 +60,7 @@ class EligibilityBundleBuilderTest {
 
   @Test
   void buildSubjectAndObservationBundle_withUpdateAsCreate_createsNewSubjectViaPut() {
-    var sut = new EligibilityBundleBuilder(true, 500);
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch = List.of(new PatientEligibilityResult("patient-1", List.of()));
 
@@ -80,7 +81,7 @@ class EligibilityBundleBuilderTest {
    */
   @Test
   void buildSubjectAndObservationBundle_withUpdateAsCreate_skipsExistingSubject() {
-    var sut = new EligibilityBundleBuilder(true, 500);
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch = List.of(new PatientEligibilityResult("patient-1", List.of()));
     var existingId = researchSubjectId("patient-1", "study-1");
@@ -96,7 +97,7 @@ class EligibilityBundleBuilderTest {
    */
   @Test
   void buildSubjectAndObservationBundle_putsResultNoteIntoValueText() {
-    var sut = new EligibilityBundleBuilder(false, 500);
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
     var study = studyWithId("study-1");
     var library = new Library();
     library.setId("ldl");
@@ -120,7 +121,7 @@ class EligibilityBundleBuilderTest {
   /** A mixed batch: the new patient still gets created, the existing one is left alone. */
   @Test
   void buildSubjectAndObservationBundle_withUpdateAsCreate_onlySkipsKnownExistingSubjects() {
-    var sut = new EligibilityBundleBuilder(true, 500);
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch =
         List.of(
@@ -143,7 +144,7 @@ class EligibilityBundleBuilderTest {
    */
   @Test
   void buildSubjectAndObservationBundle_withoutUpdateAsCreate_setsResearchSubjectIdentifier() {
-    var sut = new EligibilityBundleBuilder(false, 500);
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch = List.of(new PatientEligibilityResult("patient-1", List.of()));
 
@@ -158,7 +159,7 @@ class EligibilityBundleBuilderTest {
 
   @Test
   void buildSubjectAndObservationBundle_withUpdateAsCreate_setsResearchSubjectIdentifier() {
-    var sut = new EligibilityBundleBuilder(true, 500);
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
     var study = studyWithId("study-1");
     var batch = List.of(new PatientEligibilityResult("patient-1", List.of()));
 
@@ -183,7 +184,7 @@ class EligibilityBundleBuilderTest {
    */
   @Test
   void buildScreeningListBundle_withUpdateAsCreate_usesTheIdTheListModuleDerives() {
-    var sut = new EligibilityBundleBuilder(true, 500);
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
     var study = studyWithId("study-1");
     study.addIdentifier().setSystem("https://example.org/trials").setValue("HFR-2026");
 
@@ -196,8 +197,69 @@ class EligibilityBundleBuilderTest {
   }
 
   @Test
+  void buildScreeningListBundle_setsDateToTheBundleTimestamp() {
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
+    var study = studyWithId("study-1");
+    study.addIdentifier().setSystem("https://example.org/trials").setValue("HFR-2026");
+
+    var bundle = sut.buildScreeningListBundle(study, List.of(), Optional.empty());
+
+    var list = (ListResource) bundle.getEntryFirstRep().getResource();
+    assertThat(list.getDate()).isEqualTo(bundle.getTimestamp());
+  }
+
+  @Test
+  void buildScreeningListBundle_withoutUpdateAsCreate_conditionallyCreatesTheSourceDevice() {
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
+    var study = studyWithId("study-1");
+    study.addIdentifier().setSystem("https://example.org/trials").setValue("HFR-2026");
+
+    var bundle = sut.buildScreeningListBundle(study, List.of(), Optional.empty());
+
+    var list = (ListResource) bundle.getEntryFirstRep().getResource();
+    var deviceEntry =
+        bundle.getEntry().stream()
+            .filter(entry -> entry.getResource() instanceof Device)
+            .findFirst()
+            .orElseThrow();
+    var device = (Device) deviceEntry.getResource();
+
+    assertThat(device.getIdentifierFirstRep().getSystem())
+        .isEqualTo(Recruit.NamingSystems.DeviceId.uri());
+    assertThat(device.getIdentifierFirstRep().getValue()).isEqualTo("query-sql-on-fhir-1.2.3");
+    assertThat(device.getVersionFirstRep().getValue()).isEqualTo("1.2.3");
+    assertThat(deviceEntry.getRequest().getMethod()).isEqualTo(Bundle.HTTPVerb.POST);
+    assertThat(deviceEntry.getRequest().getIfNoneExist())
+        .isEqualTo(
+            "identifier=" + Recruit.NamingSystems.DeviceId.uri() + "|query-sql-on-fhir-1.2.3");
+    assertThat(list.getSource().getReference()).isEqualTo(deviceEntry.getFullUrl());
+  }
+
+  @Test
+  void buildScreeningListBundle_withUpdateAsCreate_putsTheSourceDeviceById() {
+    var sut = new EligibilityBundleBuilder(true, 500, "1.2.3");
+    var study = studyWithId("study-1");
+    study.addIdentifier().setSystem("https://example.org/trials").setValue("HFR-2026");
+
+    var bundle = sut.buildScreeningListBundle(study, List.of(), Optional.empty());
+
+    var list = (ListResource) bundle.getEntryFirstRep().getResource();
+    var deviceEntry =
+        bundle.getEntry().stream()
+            .filter(entry -> entry.getResource() instanceof Device)
+            .findFirst()
+            .orElseThrow();
+    var deviceId = deviceEntry.getResource().getIdElement().getIdPart();
+
+    assertThat(deviceId).isNotBlank();
+    assertThat(deviceEntry.getRequest().getMethod()).isEqualTo(Bundle.HTTPVerb.PUT);
+    assertThat(deviceEntry.getRequest().getUrl()).isEqualTo("Device/" + deviceId);
+    assertThat(list.getSource().getReference()).isEqualTo("Device/" + deviceId);
+  }
+
+  @Test
   void chunkSize_returnsConfiguredValue() {
-    var sut = new EligibilityBundleBuilder(false, 500);
+    var sut = new EligibilityBundleBuilder(false, 500, "1.2.3");
 
     assertThat(sut.chunkSize()).isEqualTo(500);
   }

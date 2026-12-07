@@ -149,6 +149,13 @@ public static class Recruit
 
     public static class NamingSystems
     {
+        /// <summary>The identifier system for a recruIT module's Device, e.g. the query module's Device that a screening List's source references.</summary>
+        public static class DeviceId
+        {
+            /// <summary><c>https://openrecruit.dev/fhir/identifiers/device-id</c></summary>
+            public static string Uri => "https://openrecruit.dev/fhir/identifiers/device-id";
+        }
+
         /// <summary>The identifier system for a per-criterion eligibility Observation's business identifier. Derived from the ResearchSubject identifier and the Library identifier of the eligibility criterion.</summary>
         public static class EligibilityAssessmentId
         {

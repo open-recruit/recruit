@@ -496,7 +496,8 @@ public sealed class NotificationSenderService(
     /// Fluid 3 lets a template read every public member of its model, with no per-type registration -
     /// DigestTemplateModel holds only what the digest shows, so it is the template's whole data boundary.
     /// </summary>
-    private static TemplateOptions CreateDigestTemplateOptions() => new TemplateOptionsBuilder().Build();
+    private static TemplateOptions CreateDigestTemplateOptions() =>
+        new TemplateOptionsBuilder().Build();
 
     /// <summary>
     /// The digest MJML template is kept as a standalone, designer-editable file

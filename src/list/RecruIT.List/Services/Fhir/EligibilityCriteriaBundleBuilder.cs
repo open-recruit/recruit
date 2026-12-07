@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using De.Medizininformatikinitiative.Kerndatensatz.Studie;
@@ -13,11 +14,24 @@ namespace RecruIT.List.Services.Fhir;
 /// previews and EligibilityCriteriaService submits. Bundle shape: one Library entry per
 /// newly-authored criterion, one Group entry referencing all of them (plus any reused-by-reference
 /// criteria) via Group.characteristic, one ResearchStudy entry enrolling that Group, and optionally
-/// an empty screening List. Every entry is a PUT to a deterministic update-as-create id, so
-/// re-submitting the same draft targets the same resources rather than duplicating them.
+/// an empty screening List plus the list module's own Device, which the List references as its
+/// source. Every entry is a PUT to a deterministic update-as-create id, so re-submitting the same
+/// draft targets the same resources rather than duplicating them.
 /// </summary>
 public static class EligibilityCriteriaBundleBuilder
 {
+    private const string DeviceModelName = "list";
+    private const string DeviceUserFriendlyName = "recruIT List Module";
+
+    /// <summary>
+    /// This module's version (Directory.Build.props' Version), without the "+commit" suffix the
+    /// SDK appends to the informational version.
+    /// </summary>
+    private static readonly string AppVersion = typeof(EligibilityCriteriaBundleBuilder)
+        .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+        ?.InformationalVersion.Split('+')[0]
+        ?? "0.0.0";
+
     /// <summary>
     /// Library.type coding that marks a Library as SQL-on-FHIR eligibility-criterion SQL, as
     /// opposed to any other kind of Library resource a FHIR server might hold - see
@@ -118,7 +132,9 @@ public static class EligibilityCriteriaBundleBuilder
 
         if (studyDraft.CreateEmptyScreeningList)
         {
-            bundle.Entry.Add(PutEntry(BuildEmptyScreeningList(study)));
+            var device = BuildDevice();
+            bundle.Entry.Add(PutEntry(BuildEmptyScreeningList(study, device)));
+            bundle.Entry.Add(PutEntry(device));
         }
 
         return bundle;
@@ -255,7 +271,7 @@ public static class EligibilityCriteriaBundleBuilder
     /// creating a duplicate. Opt-in only (ResearchStudyDraft.CreateEmptyScreeningList): a study may
     /// already have a real List with recruited patients, and this would silently wipe its entries.
     /// </summary>
-    private static FhirList BuildEmptyScreeningList(ResearchStudy study)
+    private static FhirList BuildEmptyScreeningList(ResearchStudy study, Device source)
     {
         // Matches EligibilityBundleBuilder's own id/identifier derivation: the study's own first
         // business identifier value, or "" if it has none (same as Hapi's getIdentifierFirstRep()).
@@ -269,6 +285,11 @@ public static class EligibilityCriteriaBundleBuilder
                 FhirVocabulary.SystemScreeningList,
                 FhirVocabulary.ScreeningListCode
             ),
+            Date = new FhirDateTime(DateTimeOffset.UtcNow).Value,
+            Source = new ResourceReference($"Device/{source.Id}")
+            {
+                Display = DeviceUserFriendlyName,
+            },
         };
         list.Identifier.Add(
             new Identifier(FhirVocabulary.UrlScreeningListIdentifier, studyIdentifierValue)
@@ -287,6 +308,38 @@ public static class EligibilityCriteriaBundleBuilder
             studyIdentifierValue
         );
         return list;
+    }
+
+    /// <summary>
+    /// The list module's own Device, identified per app version (same convention as
+    /// query-sql-on-fhir's Device), so an empty screening List's source records which version of
+    /// this module created it.
+    /// </summary>
+    private static Device BuildDevice()
+    {
+        var identifierValue = $"{DeviceModelName}-{AppVersion}";
+        var device = new Device
+        {
+            Status = Device.FHIRDeviceStatus.Active,
+            ModelNumber = DeviceModelName,
+            DeviceName =
+            [
+                new Device.DeviceNameComponent
+                {
+                    Name = DeviceModelName,
+                    Type = DeviceNameType.ModelName,
+                },
+                new Device.DeviceNameComponent
+                {
+                    Name = DeviceUserFriendlyName,
+                    Type = DeviceNameType.UserFriendlyName,
+                },
+            ],
+            Version = [new Device.VersionComponent { Value = AppVersion }],
+        };
+        device.Identifier.Add(new Identifier(FhirVocabulary.UrlDeviceIdentifier, identifierValue));
+        device.Id = ComputeIdentifierHashId(FhirVocabulary.UrlDeviceIdentifier, identifierValue);
+        return device;
     }
 
     /// <summary>

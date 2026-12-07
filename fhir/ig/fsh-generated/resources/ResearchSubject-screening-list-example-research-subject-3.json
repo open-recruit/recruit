@@ -1,0 +1,17 @@
+{
+  "resourceType": "ResearchSubject",
+  "id": "screening-list-example-research-subject-3",
+  "identifier": [
+    {
+      "system": "https://openrecruit.dev/fhir/identifiers/research-subject-id",
+      "value": "screening-list-example-research-subject-3"
+    }
+  ],
+  "status": "on-study",
+  "study": {
+    "reference": "ResearchStudy/recruit-research-study-example"
+  },
+  "individual": {
+    "reference": "Patient/screening-list-example-patient-3"
+  }
+}

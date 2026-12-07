@@ -60,6 +60,14 @@
       },
       {
         "reference": {
+          "reference": "NamingSystem/device-id"
+        },
+        "name": "DeviceIdentifierSystem",
+        "description": "The identifier system for a recruIT module's Device, e.g. the query module's Device that a screening List's source references.",
+        "exampleBoolean": false
+      },
+      {
+        "reference": {
           "reference": "NamingSystem/eligibility-assessment-id"
         },
         "name": "EligibilityAssessmentIdentifierSystem",
@@ -279,6 +287,54 @@
         "name": "ScreeningList",
         "description": "A profile for the List resource used to represent a list of identified study candidates.",
         "exampleBoolean": false
+      },
+      {
+        "reference": {
+          "reference": "Patient/screening-list-example-patient-1"
+        },
+        "name": "ScreeningListExamplePatient1",
+        "description": "A patient identified as a candidate on the example screening list.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "Patient/screening-list-example-patient-2"
+        },
+        "name": "ScreeningListExamplePatient2",
+        "description": "A patient identified as a candidate on the example screening list.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "Patient/screening-list-example-patient-3"
+        },
+        "name": "ScreeningListExamplePatient3",
+        "description": "A patient identified as a candidate on the example screening list.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "ResearchSubject/screening-list-example-research-subject-1"
+        },
+        "name": "ScreeningListExampleResearchSubject1",
+        "description": "A not yet triaged candidate on the example screening list.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "ResearchSubject/screening-list-example-research-subject-2"
+        },
+        "name": "ScreeningListExampleResearchSubject2",
+        "description": "A candidate on the example screening list that has been confirmed eligible.",
+        "exampleBoolean": true
+      },
+      {
+        "reference": {
+          "reference": "ResearchSubject/screening-list-example-research-subject-3"
+        },
+        "name": "ScreeningListExampleResearchSubject3",
+        "description": "A candidate on the example screening list that has been enrolled in the study.",
+        "exampleBoolean": true
       },
       {
         "reference": {

@@ -7,6 +7,14 @@
     ]
   },
   "mode": "working",
+  "code": {
+    "coding": [
+      {
+        "code": "screening-recommendations",
+        "system": "https://openrecruit.dev/fhir/CodeSystem/screening-list-type"
+      }
+    ]
+  },
   "extension": [
     {
       "url": "https://openrecruit.dev/fhir/StructureDefinition/belongs-to-study",
@@ -16,14 +24,27 @@
       }
     }
   ],
-  "code": {
-    "coding": [
-      {
-        "code": "screening-recommendations",
-        "system": "https://openrecruit.dev/fhir/CodeSystem/screening-list-type"
-      }
-    ]
-  },
   "status": "current",
-  "title": "Test"
+  "title": "Test",
+  "date": "2026-12-07T10:00:00+01:00",
+  "entry": [
+    {
+      "item": {
+        "reference": "ResearchSubject/screening-list-example-research-subject-1"
+      },
+      "date": "2026-11-02T08:15:00+01:00"
+    },
+    {
+      "item": {
+        "reference": "ResearchSubject/screening-list-example-research-subject-2"
+      },
+      "date": "2026-11-20T08:15:00+01:00"
+    },
+    {
+      "item": {
+        "reference": "ResearchSubject/screening-list-example-research-subject-3"
+      },
+      "date": "2026-12-07T08:15:00+01:00"
+    }
+  ]
 }

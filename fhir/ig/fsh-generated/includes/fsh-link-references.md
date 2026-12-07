@@ -1,6 +1,7 @@
 [sql-query-library-example]: Library-sql-query-library-example.html
 [BelongsToStudy]: StructureDefinition-belongs-to-study.html
 [DerivedFromLibrary]: StructureDefinition-derived-from-library.html
+[device-id]: NamingSystem-device-id.html
 [eligibility-assessment-id]: NamingSystem-eligibility-assessment-id.html
 [eligibility-funnel-measure-id]: NamingSystem-eligibility-funnel-measure-id.html
 [eligibility-funnel-report-example]: MeasureReport-eligibility-funnel-report-example.html
@@ -29,6 +30,12 @@
 [researchstudy-enrollment]: SearchParameter-researchstudy-enrollment.html
 [research-subject-id]: NamingSystem-research-subject-id.html
 [ScreeningList]: StructureDefinition-screening-list.html
+[screening-list-example-patient-1]: Patient-screening-list-example-patient-1.html
+[screening-list-example-patient-2]: Patient-screening-list-example-patient-2.html
+[screening-list-example-patient-3]: Patient-screening-list-example-patient-3.html
+[screening-list-example-research-subject-1]: ResearchSubject-screening-list-example-research-subject-1.html
+[screening-list-example-research-subject-2]: ResearchSubject-screening-list-example-research-subject-2.html
+[screening-list-example-research-subject-3]: ResearchSubject-screening-list-example-research-subject-3.html
 [screening-list-id]: NamingSystem-screening-list-id.html
 [belongs-to-study]: SearchParameter-belongs-to-study.html
 [SQLQueryLibrary]: StructureDefinition-sql-query-library.html

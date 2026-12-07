@@ -183,6 +183,20 @@ public sealed class EligibilityCriteriaBundleBuilderTests
         var studyIdentifier = Assert.Single(study.Identifier).Value!;
         Assert.Empty(list.Entry);
         Assert.Equal(FhirList.ListStatus.Current, list.Status);
+        Assert.NotNull(list.Date);
+        var device = Single<Device>(bundle);
+        Assert.Equal($"Device/{device.Id}", list.Source?.Reference);
+        var deviceIdentifier = Assert.Single(device.Identifier, i =>
+            i.System == FhirVocabulary.UrlDeviceIdentifier
+        );
+        Assert.StartsWith("list-", deviceIdentifier.Value);
+        Assert.Equal(
+            EligibilityCriteriaBundleBuilder.ComputeIdentifierHashId(
+                FhirVocabulary.UrlDeviceIdentifier,
+                deviceIdentifier.Value!
+            ),
+            device.Id
+        );
         Assert.Equal(
             studyIdentifier,
             Assert

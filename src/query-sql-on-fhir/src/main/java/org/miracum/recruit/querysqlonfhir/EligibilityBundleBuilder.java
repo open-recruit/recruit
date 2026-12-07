@@ -14,7 +14,11 @@ import org.hl7.fhir.r4.model.Bundle.BundleEntryRequestComponent;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
+import org.hl7.fhir.r4.model.Device;
+import org.hl7.fhir.r4.model.Device.DeviceNameType;
+import org.hl7.fhir.r4.model.Device.FHIRDeviceStatus;
 import org.hl7.fhir.r4.model.IdType;
+import org.hl7.fhir.r4.model.Identifier;
 import org.hl7.fhir.r4.model.ListResource;
 import org.hl7.fhir.r4.model.ListResource.ListStatus;
 import org.hl7.fhir.r4.model.Observation;
@@ -22,7 +26,9 @@ import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.ResearchStudy;
 import org.hl7.fhir.r4.model.ResearchSubject;
 import org.hl7.fhir.r4.model.ResourceType;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -66,14 +72,29 @@ public class EligibilityBundleBuilder {
   private static final String SNOMED_CODE_INDETERMINATE = "82334004";
   private static final String SNOMED_DISPLAY_INDETERMINATE = "Indeterminate";
 
+  private static final String DEVICE_MODEL_NAME = "query-sql-on-fhir";
+  private static final String DEVICE_USER_FRIENDLY_NAME = "recruIT SQL-on-FHIR Query Module";
+
   private final boolean useUpdateAsCreate;
   private final int chunkSize;
+  private final String appVersion;
 
+  @Autowired
   public EligibilityBundleBuilder(
       @Value("${fhir.use-update-as-create}") boolean useUpdateAsCreate,
-      @Value("${query-sql-on-fhir.transaction-bundle-chunk-size}") int chunkSize) {
+      @Value("${query-sql-on-fhir.transaction-bundle-chunk-size}") int chunkSize,
+      BuildProperties buildProperties) {
+    this(useUpdateAsCreate, chunkSize, buildProperties.getVersion());
+  }
+
+  /**
+   * @param appVersion this module's version - the Spring-wired constructor reads it from the build
+   *     info Gradle generates from {@code project.version}, see build.gradle.
+   */
+  public EligibilityBundleBuilder(boolean useUpdateAsCreate, int chunkSize, String appVersion) {
     this.useUpdateAsCreate = useUpdateAsCreate;
     this.chunkSize = chunkSize;
+    this.appVersion = appVersion;
   }
 
   /**
@@ -292,7 +313,8 @@ public class EligibilityBundleBuilder {
         new ListResource()
             .setStatus(ListStatus.CURRENT)
             .setMode(ListResource.ListMode.WORKING)
-            .setCode(screeningListCode);
+            .setCode(screeningListCode)
+            .setDate(bundle.getTimestamp());
     var screeningListIdentifier =
         screeningList
             .addIdentifier()
@@ -368,7 +390,58 @@ public class EligibilityBundleBuilder {
         .setFullUrl(IdType.newRandomUuid().getValue())
         .setRequest(request);
 
+    screeningList.setSource(addDeviceEntry(bundle));
+
     return bundle;
+  }
+
+  /**
+   * Adds this module's own Device - identified per app version, so each release gets its own Device
+   * and a List's {@code source} records which version produced it - to the bundle, and returns a
+   * reference to it for use as the screening List's {@code source}. Created only if it doesn't
+   * exist yet: via conditional create, referenced by its bundle-internal {@code fullUrl} (which the
+   * server resolves to the existing Device if one matched), or - with {@code useUpdateAsCreate} -
+   * via a PUT to an id derived from its identifier.
+   */
+  private Reference addDeviceEntry(Bundle bundle) {
+    var identifier =
+        new Identifier()
+            .setSystem(Recruit.NamingSystems.DeviceId.uri())
+            .setValue(DEVICE_MODEL_NAME + "-" + appVersion);
+
+    var device =
+        new Device()
+            .addIdentifier(identifier)
+            .setStatus(FHIRDeviceStatus.ACTIVE)
+            .setModelNumber(DEVICE_MODEL_NAME);
+    device.addDeviceName().setName(DEVICE_MODEL_NAME).setType(DeviceNameType.MODELNAME);
+    device
+        .addDeviceName()
+        .setName(DEVICE_USER_FRIENDLY_NAME)
+        .setType(DeviceNameType.USERFRIENDLYNAME);
+    device.addVersion().setValue(appVersion);
+
+    var entry = bundle.addEntry().setResource(device);
+    if (useUpdateAsCreate) {
+      var id = IdUtils.fromIdentifier(identifier);
+      device.setId(id);
+      var url = ResourceType.Device.name() + "/" + id;
+      entry
+          .setFullUrl(IdType.newRandomUuid().getValue())
+          .setRequest(new BundleEntryRequestComponent().setMethod(Bundle.HTTPVerb.PUT).setUrl(url));
+      return new Reference(url).setDisplay(DEVICE_USER_FRIENDLY_NAME);
+    }
+
+    var fullUrl = IdType.newRandomUuid().getValue();
+    entry
+        .setFullUrl(fullUrl)
+        .setRequest(
+            new BundleEntryRequestComponent()
+                .setMethod(Bundle.HTTPVerb.POST)
+                .setUrl(ResourceType.Device.name())
+                .setIfNoneExist(
+                    "identifier=" + identifier.getSystem() + "|" + identifier.getValue()));
+    return new Reference(fullUrl).setDisplay(DEVICE_USER_FRIENDLY_NAME);
   }
 
   /**

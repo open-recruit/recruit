@@ -21,6 +21,17 @@ dependencyManagement {
     }
 }
 
+// Writes META-INF/build-info.properties from project.version (set once in
+// java-common-conventions), which Spring Boot exposes as a BuildProperties bean: the app's version
+// at runtime, e.g. for its own FHIR Device (see EligibilityBundleBuilder). Unlike the jar
+// manifest's Implementation-Version, it's on the classpath for bootRun and tests too. The build
+// time is left out so the file - and thus the build - stays reproducible and cacheable.
+springBoot {
+    buildInfo {
+        excludes = ['time']
+    }
+}
+
 dependencies {
     implementation project(':fhir-constants')
 
