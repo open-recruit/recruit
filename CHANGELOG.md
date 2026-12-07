@@ -1,5 +1,12 @@
 # Changelog
 
+## [11.3.1](https://github.com/open-recruit/recruit/compare/v11.3.0...v11.3.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* fhir ig maintenance and improvements ([#700](https://github.com/open-recruit/recruit/issues/700)) ([08d08c5](https://github.com/open-recruit/recruit/commit/08d08c504d2ff0b7739cb78dc90c0540262c93f8))
+
 ## [11.3.0](https://github.com/open-recruit/recruit/compare/v11.2.2...v11.3.0) (2026-12-01)
 
 
