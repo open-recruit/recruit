@@ -25,7 +25,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
 
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-client:8.12.1'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-client:9.0.1'
     implementation 'ca.uhn.hapi.fhir:hapi-fhir-base:8.12.1'
     implementation 'ca.uhn.hapi.fhir:hapi-fhir-structures-r4:8.12.1'
     implementation 'ca.uhn.hapi.fhir:hapi-fhir-client-okhttp:8.12.1'
