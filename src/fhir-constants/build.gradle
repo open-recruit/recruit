@@ -25,7 +25,7 @@ plugins {
 }
 
 dependencies {
-    api 'ca.uhn.hapi.fhir:hapi-fhir-structures-r4:8.12.1'
+    api 'ca.uhn.hapi.fhir:hapi-fhir-structures-r4:9.0.1'
     api 'org.jspecify:jspecify:1.0.1'
 }
 
